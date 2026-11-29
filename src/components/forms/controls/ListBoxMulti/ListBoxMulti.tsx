@@ -98,6 +98,7 @@ const HiddenSelectedState = ({ ref, name, form, ...inputProps }: HiddenSelectedS
     // "no selected" and "selected an item with key = empty string".
     return (
       <input
+        ref={ref}
         name={undefined}
         form={form}
         type="hidden"
@@ -109,10 +110,11 @@ const HiddenSelectedState = ({ ref, name, form, ...inputProps }: HiddenSelectedS
     );
   }
   
-  return Array.from(selectedItemKeys).map(itemKey =>
+  return Array.from(selectedItemKeys).map((itemKey, index) =>
     <input
+      // Pass the `ref` to the first available input (this is used to get the associated form element)
+      ref={index === 0 ? ref : undefined}
       key={itemKey}
-      //ref={ref} // Note: since we have multiple inputs, `ref` is not supported
       name={`${name}[]`}
       form={form}
       type="hidden"

@@ -325,7 +325,7 @@ export const ListBoxMultiInForm: Story = {
           id="story-form"
           onSubmit={event => {
             event.preventDefault();
-            const selected = new FormData(event.currentTarget).getAll('controlledListBoxMulti[]');
+            const selected = new FormData(event.currentTarget).getAll('story-listbox-multi[]');
             notify.info(`You have chosen: ${selected.join(', ') || 'none'}`);
           }}
         />
@@ -336,7 +336,7 @@ export const ListBoxMultiInForm: Story = {
   ],
   args: {
     form: 'story-form',
-    name: 'controlledListBoxMulti',
+    name: 'story-listbox-multi',
   },
 };
 
@@ -431,7 +431,6 @@ export const ListBoxVirtualized: Story = {
           <ListBoxMulti.Option key={virtualItem.key} itemKey={String(virtualItem.key)} {...props}
             label={`Option ${virtualItem.index + 1}`}
           />,
-        estimateSize: () => 37,
       }}/>
     ),
   }

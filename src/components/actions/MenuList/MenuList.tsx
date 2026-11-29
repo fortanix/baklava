@@ -3,7 +3,7 @@
 |* the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react';
-import { mergeProps } from '../../../util/reactUtil.ts';
+import { mergeCallbacks, mergeProps } from '../../../util/reactUtil.ts';
 import { classNames as cx, type ComponentProps } from '../../../util/componentUtil.ts';
 import { useScroller } from '../../../layouts/util/Scroller.tsx';
 import { useFocusGroup } from '../../../util/hooks/useFocusGroup.ts';
@@ -368,6 +368,12 @@ type MenuListItemOptionProps = Omit<ComponentProps<typeof Button>, 'kind' | 'var
   /** A callback that is triggeed when the user requests this option to be selected. */
   onRequestSelected?: undefined | (() => void),
   
+  /** @deprecated Use `onRequestSelected` instead. */
+  onSelect?: undefined | (() => void),
+  
+  /** @deprecated Use `onPress` instead. */
+  onActivate?: undefined | (() => void),
+  
   icon?: undefined | IconName | ((props: Partial<React.ComponentProps<typeof BkIcon>>) => React.ReactNode),
   
   /** Additional props to pass to the icon. */
@@ -385,6 +391,8 @@ export const MenuListItemOption = (props: MenuListItemOptionProps) => {
     selectionMode,
     selected = false,
     onRequestSelected,
+    onSelect,
+    onActivate,
     icon,
     iconProps,
     ...propsRest
@@ -397,7 +405,8 @@ export const MenuListItemOption = (props: MenuListItemOptionProps) => {
     if (isDisabled) { return; }
     if (selectionMode === 'single' && selected) { return; }
     onRequestSelected?.();
-  }, [isDisabled, selectionMode, selected, onRequestSelected]);
+    onSelect?.(); // Legacy
+  }, [isDisabled, selectionMode, selected, onRequestSelected, onSelect]);
   
   const optionRole = getDefaultOptionRole(context.role, selectionMode);
   
@@ -421,7 +430,7 @@ export const MenuListItemOption = (props: MenuListItemOptionProps) => {
       aria-disabled={isDisabled || undefined}
       {...mergeProps(
         {
-          onPress: handlePress,
+          onPress: mergeCallbacks([onActivate, handlePress]),
         },
         propsRest,
         {

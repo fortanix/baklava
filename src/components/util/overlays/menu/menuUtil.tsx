@@ -82,13 +82,11 @@ export const useMenuAnchor = <RenderArgs extends BaseAnchorRenderArgs>(options: 
       );
       
       return {
-        ...props,
-        ref,
         'aria-controls': menuId,
         'aria-haspopup': 'listbox',
         'aria-expanded': isOpen,
-        // biome-ignore lint/suspicious/noExplicitAny: `onBlur` should be a function here
-        onBlur: mergeCallbacks([userProps?.onBlur, props.onBlur as any]),
+        ...props,
+        ref,
       };
     };
     

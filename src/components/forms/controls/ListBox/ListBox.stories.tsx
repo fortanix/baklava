@@ -313,7 +313,7 @@ export const ListBoxInForm: Story = {
           id="story-form"
           onSubmit={event => {
             event.preventDefault();
-            notify.info(`You have chosen: ${new FormData(event.currentTarget).get('controlledListBox') ?? '(none)'}`);
+            notify.info(`You have chosen: ${new FormData(event.currentTarget).get('story-listbox') ?? '(none)'}`);
           }}
         />
         <Story/>
@@ -323,7 +323,7 @@ export const ListBoxInForm: Story = {
   ],
   args: {
     form: 'story-form',
-    name: 'controlledListBox',
+    name: 'story-listbox',
     children: (
       <>
         {fruits.map(fruit =>
@@ -423,7 +423,6 @@ export const ListBoxVirtualized: Story = {
           <ListBox.Option key={virtualItem.key} itemKey={String(virtualItem.key)} {...props}
             label={`Option ${virtualItem.index + 1}`}
           />,
-        estimateSize: () => 37,
       }}/>
     ),
   }
