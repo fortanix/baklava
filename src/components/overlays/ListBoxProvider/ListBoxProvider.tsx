@@ -169,6 +169,7 @@ export const ListBoxProvider = Object.assign(
       offset,
       enablePreciseTracking,
       open,
+      defaultOpen,
       onOpenChange: mergeCallbacks([onOpenChange, trackOpenChange]),
       onFocusChange: onContainerFocusChange,
     });

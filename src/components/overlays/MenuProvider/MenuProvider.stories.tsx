@@ -74,11 +74,8 @@ export const MenuProviderEmpty: Story = {
   },
 };
 
-export const MenuProviderWithDefault: Story = {
-  args: {
-    defaultSelected: 'item-blueberry',
-  },
-};
+export const MenuProviderWithDefaultSelected: Story = { args: { defaultSelected: 'item-blueberry' } };
+export const MenuProviderWithDefaultOpen: Story = { args: { defaultOpen: true } };
 
 export const MenuProviderWithInput: Story = {
   args: {
@@ -87,6 +84,17 @@ export const MenuProviderWithInput: Story = {
         value={selectedOption !== null ? `Selected: ${formatFruitLabel(selectedOption)}` : 'Open dropdown'}
         onChange={() => {}}
       />
+    ),
+  },
+};
+
+export const MenuProviderWithGroup: Story = {
+  args: {
+    items: (
+      <MenuProvider.Group itemKey="group-1" label="Group 1">
+        <MenuProvider.Option itemKey="option-1" label="Option 1"/>
+        <MenuProvider.Option itemKey="option-2" label="Option 2"/>
+      </MenuProvider.Group>
     ),
   },
 };
@@ -176,8 +184,11 @@ const MenuProviderControlledC = (props: React.ComponentProps<typeof MenuProvider
 export const MenuProviderControlled: Story = {
   render: args => <MenuProviderControlledC {...args}/>,
 };
-export const MenuProviderControlledWithDefault: Story = {
+export const MenuProviderControlledWithDefaultSelected: Story = {
   render: args => <MenuProviderControlledC {...args} defaultSelected="item-blueberry"/>,
+};
+export const MenuProviderControlledWithDefaultOpen: Story = {
+  render: args => <MenuProviderControlledC {...args} defaultOpen/>,
 };
 
 

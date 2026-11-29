@@ -162,6 +162,7 @@ export const MenuProvider = Object.assign(
       offset,
       enablePreciseTracking,
       open,
+      defaultOpen,
       onOpenChange: mergeCallbacks([onOpenChange, trackOpenChange]),
     });
     // Use external element as the reference, if provided

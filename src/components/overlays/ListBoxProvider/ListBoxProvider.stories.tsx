@@ -6,11 +6,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import * as React from 'react';
 
+import { notify } from '../ToastProvider/ToastProvider.tsx';
 import { Button } from '../../actions/Button/Button.tsx';
 import { Input } from '../../forms/controls/Input/Input.tsx';
 import { InputSearch } from '../../forms/controls/Input/InputSearch.tsx';
 
-import { type ItemKey, ListBoxProvider } from './ListBoxProvider.tsx';
+import { type ItemKey, type SelectedState, type ListBoxProviderRef, ListBoxProvider } from './ListBoxProvider.tsx';
 
 
 type ListBoxProviderArgs = React.ComponentProps<typeof ListBoxProvider>;
@@ -73,11 +74,8 @@ export const ListBoxProviderEmpty: Story = {
   },
 };
 
-export const ListBoxProviderWithDefault: Story = {
-  args: {
-    defaultSelected: 'item-blueberry',
-  },
-};
+export const ListBoxProviderWithDefaultSelected: Story = { args: { defaultSelected: 'item-blueberry' } };
+export const ListBoxProviderWithDefaultOpen: Story = { args: { defaultOpen: true } };
 
 export const ListBoxProviderWithInput: Story = {
   args: {
@@ -129,24 +127,64 @@ export const ListBoxProviderWithClickTrigger: Story = { args: { triggerAction: '
 export const ListBoxProviderWithFocusTrigger: Story = { args: { triggerAction: 'focus' } };
 export const ListBoxProviderWithHoverTrigger: Story = { args: { triggerAction: 'hover' } };
 
-const ListBoxProviderControlledC = ({ defaultSelected, ...props }: React.ComponentProps<typeof ListBoxProvider>) => {
-  const [selectedOption, setSelectedOption] = React.useState<null | ItemKey>(defaultSelected ?? null);
+const ListBoxProviderControlledC = (props: React.ComponentProps<typeof ListBoxProvider>) => {
+  const { defaultSelected, defaultOpen, ...propsRest } = props;
+  const [open, setOpen] = React.useState<boolean>(defaultOpen ?? false);
+  const [selectedOption, setSelectedOption] = React.useState<SelectedState>(defaultSelected ?? null);
   
   return (
     <>
+      <p>Open: {open ? 'yes' : 'no'}</p>
       <p>Selected: {selectedOption === null ? '(none)' : formatFruitLabel(selectedOption)}</p>
       <ListBoxProvider
-        {...props}
+        {...propsRest}
         selected={selectedOption}
         onSelectedChange={({ selected }) => { setSelectedOption(selected); }}
+        open={open}
+        onOpenChange={({ open }) => { setOpen(open); }}
       />
-      <div><Button label="Update state" onPress={() => { setSelectedOption('item-strawberry'); }}/></div>
+      <div><Button label="Update selected" onPress={() => { setSelectedOption('item-strawberry'); }}/></div>
+      <div><Button label="Update open" onPress={() => { setOpen(open => !open); }}/></div>
     </>
   );
 };
 export const ListBoxProviderControlled: Story = {
   render: args => <ListBoxProviderControlledC {...args}/>,
 };
-export const ListBoxProviderControlledWithDefault: Story = {
+export const ListBoxProviderControlledWithDefaultSelected: Story = {
   render: args => <ListBoxProviderControlledC {...args} defaultSelected="item-blueberry"/>,
+};
+export const ListBoxProviderControlledWithDefaultOpen: Story = {
+  render: args => <ListBoxProviderControlledC {...args} defaultOpen/>,
+};
+
+const ListBoxProviderWithRefC = (props: React.ComponentProps<typeof ListBoxProvider>) => {
+  const ref = React.useRef<ListBoxProviderRef>(null);
+  
+  const logState = async () => {
+    // Add a timeout so we have time to open the menu first after clicking the button
+    await new Promise(resolve => window.setTimeout(resolve, 1000));
+    
+    const state = ref.current;
+    if (!state) { notify.info(`No ref`); return; }
+    notify.info(`Open = ${state.open}, Selected = ${state.selected ?? '(none)'}`);
+  };
+  const openMenu = () => {
+    ref.current?.requestOpenChange({ open: true, forced: false });
+  };
+  const updateSelected = () => {
+    ref.current?.requestSelectedChange({ selected: 'item-blueberry', reason: 'programmatic' });
+  };
+  
+  return (
+    <>
+      <p><Button label="Log state" onPress={logState}/></p>
+      <ListBoxProvider {...props} ref={ref}/>
+      <p><Button label="Open menu" onPress={openMenu}/></p>
+      <p><Button label="Select Blueberry" onPress={updateSelected}/></p>
+    </>
+  );
+};
+export const ListBoxProviderWithRef: Story = {
+  render: args => <ListBoxProviderWithRefC {...args}/>,
 };

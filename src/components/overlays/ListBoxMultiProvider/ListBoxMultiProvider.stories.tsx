@@ -6,11 +6,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import * as React from 'react';
 
+import { notify } from '../ToastProvider/ToastProvider.tsx';
 import { Button } from '../../actions/Button/Button.tsx';
 import { Input } from '../../forms/controls/Input/Input.tsx';
 import { InputSearch } from '../../forms/controls/Input/InputSearch.tsx';
 
-import { type ItemKey, ListBoxMultiProvider } from './ListBoxMultiProvider.tsx';
+import {
+  type ItemKey,
+  type SelectedState,
+  type ListBoxMultiProviderRef,
+  ListBoxMultiProvider,
+} from './ListBoxMultiProvider.tsx';
 
 
 type ListBoxMultiProviderArgs = React.ComponentProps<typeof ListBoxMultiProvider>;
@@ -77,11 +83,12 @@ export const ListBoxProviderEmpty: Story = {
   },
 };
 
-export const ListBoxMultiProviderWithDefault: Story = {
+export const ListBoxMultiProviderWithDefaultSelected: Story = {
   args: {
     defaultSelected: new Set(['item-blueberry', 'item-cherry', 'item-mango']),
   },
 };
+export const ListBoxMultiProviderWithDefaultOpen: Story = { args: { defaultOpen: true } };
 
 export const ListBoxProviderWithInput: Story = {
   args: {
@@ -133,22 +140,29 @@ export const ListBoxMultiProviderWithClickTrigger: Story = { args: { triggerActi
 export const ListBoxMultiProviderWithFocusTrigger: Story = { args: { triggerAction: 'focus' } };
 export const ListBoxMultiProviderWithHoverTrigger: Story = { args: { triggerAction: 'hover' } };
 
+
 const ListBoxMultiProviderControlledC = (props: React.ComponentProps<typeof ListBoxMultiProvider>) => {
-  const { defaultSelected, ...propsRest } = props;
-  const [selectedOptions, setSelectedOptions] = React.useState<Set<ItemKey>>(defaultSelected ?? new Set());
+  const { defaultSelected, defaultOpen, ...propsRest } = props;
+  const [open, setOpen] = React.useState<boolean>(defaultOpen ?? false);
+  const [selectedOptions, setSelectedOptions] = React.useState<SelectedState>(defaultSelected ?? new Set());
+  
   return (
     <>
+      <p>Open: {open ? 'yes' : 'no'}</p>
       <p>Selected: {[...selectedOptions].map(itemKey => formatFruitLabel(itemKey)).join(', ') || '(none)'}</p>
       <ListBoxMultiProvider
         {...propsRest}
         selected={selectedOptions}
         onSelectedChange={({ selected }) => { setSelectedOptions(selected); }}
+        open={open}
+        onOpenChange={({ open }) => { setOpen(open); }}
       />
       <div>
-        <Button label="Update state"
+        <Button label="Update selected"
           onPress={() => { setSelectedOptions(new Set(['item-razzberry', 'item-strawberry'])); }}
         />
       </div>
+      <div><Button label="Update open" onPress={() => { setOpen(open => !open); }}/></div>
     </>
   );
 };
@@ -166,4 +180,39 @@ export const ListBoxMultiProviderControlledWithDefault: Story = {
       ])}
     />
   ),
+};
+export const ListBoxMultiProviderControlledWithDefaultOpen: Story = {
+  render: args => <ListBoxMultiProviderControlledC {...args} defaultOpen/>,
+};
+
+
+const ListBoxMultiProviderWithRefC = (props: React.ComponentProps<typeof ListBoxMultiProvider>) => {
+  const ref = React.useRef<ListBoxMultiProviderRef>(null);
+  
+  const logState = async () => {
+    // Add a timeout so we have time to open the menu first after clicking the button
+    await new Promise(resolve => window.setTimeout(resolve, 1000));
+    
+    const state = ref.current;
+    if (!state) { notify.info(`No ref`); return; }
+    notify.info(`Open = ${state.open}, Selected = ${[...state.selected].join(', ') || '(none)'}`);
+  };
+  const openMenu = () => {
+    ref.current?.requestOpenChange({ open: true, forced: false });
+  };
+  const updateSelected = () => {
+    ref.current?.requestSelectedChange({ selected: new Set(['item-blueberry']), reason: 'programmatic' });
+  };
+  
+  return (
+    <>
+      <p><Button label="Log state" onPress={logState}/></p>
+      <ListBoxMultiProvider {...props} ref={ref}/>
+      <p><Button label="Open menu" onPress={openMenu}/></p>
+      <p><Button label="Select Blueberry" onPress={updateSelected}/></p>
+    </>
+  );
+};
+export const ListBoxMultiProviderWithRef: Story = {
+  render: args => <ListBoxMultiProviderWithRefC {...args}/>,
 };

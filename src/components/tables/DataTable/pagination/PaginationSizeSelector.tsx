@@ -32,7 +32,7 @@ export const PaginationSizeSelector = (props: PaginationSizeSelectorProps) => {
       <MenuProvider
         label="Page size selector"
         className={cx(cl['page-size-selector__dropdown'])}
-        onSelectedChange={pageSize => {
+        onSelectedChange={({ selected: pageSize }) => {
           table.setPageSize(Number(pageSize));
         }}
         items={pageSizeOptions.map((pageSize) => (

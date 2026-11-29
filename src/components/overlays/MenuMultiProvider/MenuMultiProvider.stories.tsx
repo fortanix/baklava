@@ -9,7 +9,12 @@ import { notify } from '../ToastProvider/ToastProvider.tsx';
 import { Button } from '../../actions/Button/Button.tsx';
 import { InputSearch } from '../../forms/controls/Input/InputSearch.tsx';
 
-import { type ItemKey, type MenuMultiProviderRef, MenuMultiProvider } from './MenuMultiProvider.tsx';
+import {
+  type ItemKey,
+  type SelectedState,
+  type MenuMultiProviderRef,
+  MenuMultiProvider,
+} from './MenuMultiProvider.tsx';
 
 
 type MenuMultiProviderArgs = React.ComponentProps<typeof MenuMultiProvider>;
@@ -76,11 +81,12 @@ export const MenuMultiProviderEmpty: Story = {
   },
 };
 
-export const MenuMultiProviderWithDefault: Story = {
+export const MenuMultiProviderWithDefaultSelected: Story = {
   args: {
     defaultSelected: new Set(['item-blueberry', 'item-cherry', 'item-mango']),
   },
 };
+export const MenuMultiProviderWithDefaultOpen: Story = { args: { defaultOpen: true } };
 
 export const MenuMultiProviderWithInput: Story = {
   args: {
@@ -143,29 +149,36 @@ export const MenuMultiProviderWithFocusTrigger: Story = { args: { triggerAction:
 export const MenuMultiProviderWithHoverTrigger: Story = { args: { triggerAction: 'hover' } };
 export const MenuMultiProviderWithFocusInteractiveTrigger: Story = { args: { triggerAction: 'focus-interactive' } };
 
+
 const MenuMultiProviderControlledC = (props: React.ComponentProps<typeof MenuMultiProvider>) => {
-  const { defaultSelected, ...propsRest } = props;
-  const [selectedOptions, setSelectedOptions] = React.useState<Set<ItemKey>>(defaultSelected ?? new Set());
+  const { defaultSelected, defaultOpen, ...propsRest } = props;
+  const [open, setOpen] = React.useState<boolean>(defaultOpen ?? false);
+  const [selectedOptions, setSelectedOptions] = React.useState<SelectedState>(defaultSelected ?? new Set());
+  
   return (
     <>
+      <p>Open: {open ? 'yes' : 'no'}</p>
       <p>Selected: {[...selectedOptions].map(itemKey => formatFruitLabel(itemKey)).join(', ') || '(none)'}</p>
       <MenuMultiProvider
         {...propsRest}
         selected={selectedOptions}
         onSelectedChange={({ selected }) => { setSelectedOptions(selected); }}
+        open={open}
+        onOpenChange={({ open }) => { setOpen(open); }}
       />
       <div>
-        <Button label="Update state"
+        <Button label="Update selected"
           onPress={() => { setSelectedOptions(new Set(['item-razzberry', 'item-strawberry'])); }}
         />
       </div>
+      <div><Button label="Update open" onPress={() => { setOpen(open => !open); }}/></div>
     </>
   );
 };
 export const MenuMultiProviderControlled: Story = {
   render: args => <MenuMultiProviderControlledC {...args}/>,
 };
-export const MenuMultiProviderControlledWithDefault: Story = {
+export const MenuMultiProviderControlledWithDefaultSelected: Story = {
   render: args => (
     <MenuMultiProviderControlledC
       {...args}
@@ -176,6 +189,9 @@ export const MenuMultiProviderControlledWithDefault: Story = {
       ])}
     />
   ),
+};
+export const MenuMultiProviderControlledWithDefaultOpen: Story = {
+  render: args => <MenuMultiProviderControlledC {...args} defaultOpen/>,
 };
 
 
