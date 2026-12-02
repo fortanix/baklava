@@ -3,7 +3,7 @@
  * the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react';
-import { mergeCallbacks, mergeRefs } from '../../../../util/reactUtil.ts';
+import { mergeProps, mergeRefs } from '../../../../util/reactUtil.ts';
 
 import {
   type FocusChangeEvent,
@@ -51,6 +51,7 @@ export type UseMenuAnchorOptions<RenderArgs> = {
   getReferenceProps: UseFloatingMenuResult['getReferenceProps'],
   refs: UseFloatingMenuResult['refs'],
   getRenderArgs: (args: BaseAnchorRenderArgs) => RenderArgs,
+  onKeyDown?: undefined | ((event: React.KeyboardEvent) => void),
 };
 export const useMenuAnchor = <RenderArgs extends BaseAnchorRenderArgs>(options: UseMenuAnchorOptions<RenderArgs>) => {
   const {
@@ -61,32 +62,29 @@ export const useMenuAnchor = <RenderArgs extends BaseAnchorRenderArgs>(options: 
     getReferenceProps,
     refs,
     getRenderArgs,
+    onKeyDown,
   } = options;
   
   // Note: memoize this, so that the anchor does not get rerendered every time the floating element position changes
   const anchor = React.useMemo(() => {
     // FIXME: make `React.HTMLProps<Element>` generic, since not all component props extend from this type
     const anchorProps = (userProps?: undefined | React.HTMLProps<Element>) => {
-      const userPropsRef = userProps?.ref;
-      
-      if (typeof userPropsRef === 'string') {
+      if (typeof userProps?.ref === 'string') {
         console.error('Failed to render MenuProvider, due to use of legacy string ref');
         return userProps as Record<string, unknown>;
       }
       
       const props = getReferenceProps(userProps);
-      const ref = mergeRefs(
-        userPropsRef,
-        refs.setReference,
-        props.ref as React.Ref<Element>,
-      );
       
       return {
         'aria-controls': menuId,
         'aria-haspopup': 'listbox',
         'aria-expanded': isOpen,
-        ...props,
-        ref,
+        ...mergeProps(
+          { onKeyDown }, // Must be above `props` so components can use `event.preventDefault`
+          props,
+          { ref: refs.setReference },
+        ),
       };
     };
     
@@ -123,6 +121,7 @@ export const useMenuAnchor = <RenderArgs extends BaseAnchorRenderArgs>(options: 
     refs.setReference,
     requestOpenChange,
     getRenderArgs,
+    onKeyDown,
   ]);
   
   return { anchor };

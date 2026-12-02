@@ -35,6 +35,54 @@ const InputAction = (props: React.ComponentProps<typeof IconButton>) => {
   );
 };
 
+type InputFormAssociationProps = Omit<React.ComponentProps<'input'>, 'ref' | 'value'> & {
+  ref?: undefined | React.Ref<{ formElement: null | HTMLFormElement }>,
+  value: null | string | Array<string> | Set<string>,
+};
+export const InputFormAssociation = (props: InputFormAssociationProps) => {
+  const { ref, name, form, value, ...propsRest } = props;
+  
+  const refInternal = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => ({
+    formElement: refInternal.current?.form ?? null,
+  }), []);
+  
+  // Note: `name=""` (empty string) is considered the same as "no name" by browsers (will not be included in `FormData`)
+  if (typeof name !== 'string' || name === '') { return null; }
+  
+  const renderHiddenInputs = () => {
+    if (typeof value === 'string') {
+      return <input {...propsRest} ref={refInternal} type="hidden" form={form} name={name} value={value}/>;
+    } else if (Array.isArray(value) || value instanceof Set) {
+      const nameArr = `${name}[]`; // Add brackets suffix to indicate this is a list of multiple values
+      return Array.from(value).map((value, index) =>
+        <input
+          // biome-ignore lint/suspicious/noArrayIndexKey: There is no other unique key available.
+          key={index}
+          {...propsRest}
+          ref={index === 0 ? refInternal : undefined}
+          type="hidden"
+          form={form}
+          name={nameArr}
+          value={value}
+        />
+      );
+    } else {
+      return null;
+    }
+  };
+  
+  // In case we are not rendering any `<input/>` elements, we need a placeholder to add the `ref` to
+  const shouldUsePlaceholderInput = value === null || (Array.isArray(value) && value.length === 0)
+    || (value instanceof Set && value.size === 0);
+  return (
+    <>
+      {ref && shouldUsePlaceholderInput && <input type="hidden" ref={refInternal} form={form}/>}
+      {renderHiddenInputs()}
+    </>
+  );
+};
+
 type InputSpecificProps = Omit<InputUtil.InputSpecificProps, 'type'>;
 type InputContainerProps = Omit<ComponentProps<'div'>, 'ref' | 'prefix' | keyof InputSpecificProps>;
 export type InputProps = InputContainerProps & InputSpecificProps & {
@@ -55,8 +103,9 @@ export type InputProps = InputContainerProps & InputSpecificProps & {
    * - When `null`, will not render any input (hence `FormData` will return `undefined` for that field name).
    * - When `string` (even if empty string), will render a single input with field name = `${name}`.
    * - When `Array` (even if empty array), will render one hidden input per element with field name = `${name}[]`.
+   * - When `Set` (even if empty set), will render one hidden input per element with field name = `${name}[]`.
    */
-  formValue?: undefined | null | string | Array<string>,
+  formValue?: undefined | InputFormAssociationProps['value'],
   
   /** Whether the input should resize automatically to fit the content. Default: `false`. */
   automaticResize?: undefined | boolean,
@@ -145,23 +194,6 @@ export const Input = Object.assign(
     // Form association logic
     const useHiddenFormValue = typeof formValue !== 'undefined';
     const formAssociationProps = { form, name };
-    const renderHiddenFormAssociation = (
-      formValue: null | string | Array<string>,
-      props: typeof formAssociationProps,
-    ) => {
-      if (typeof props.name !== 'string') { return null; }
-      
-      if (typeof formValue === 'string') {
-        return <input {...props} type="hidden" value={formValue}/>;
-      } else if (Array.isArray(formValue)) {
-        return formValue.map((value, index) =>
-          // biome-ignore lint/suspicious/noArrayIndexKey: There is no other unique key available.
-          <input key={index} {...props} name={`${props.name}[]`} type="hidden" value={value}/>
-        );
-      } else {
-        return null;
-      }
-    };
     
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: Visual-only convenience.
@@ -198,7 +230,7 @@ export const Input = Object.assign(
           {actions}
         </span>
         
-        {useHiddenFormValue && renderHiddenFormAssociation(formValue, formAssociationProps)}
+        {useHiddenFormValue && <InputFormAssociation {...formAssociationProps} value={formValue}/>}
       </span>
     );
   },

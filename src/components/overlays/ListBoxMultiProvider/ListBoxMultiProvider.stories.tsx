@@ -51,7 +51,7 @@ export default {
   argTypes: {
   },
   args: {
-    label: 'Test menu provider',
+    label: 'Test list box multi provider',
     children: ({ props, selectedOptions }) => {
       const selectedLabels = Array.from(selectedOptions).map(key => formatFruitLabel(key)).join(', ');
       return (
@@ -215,4 +215,27 @@ const ListBoxMultiProviderWithRefC = (props: React.ComponentProps<typeof ListBox
 };
 export const ListBoxMultiProviderWithRef: Story = {
   render: args => <ListBoxMultiProviderWithRefC {...args}/>,
+};
+
+export const ListBoxMultiProviderInForm: Story = {
+  decorators: [
+    Story => (
+      <>
+        <form
+          id="story-form"
+          onSubmit={event => {
+            event.preventDefault();
+            const selected = new FormData(event.currentTarget).getAll('story-listbox-multi[]');
+            notify.info(`You have chosen: ${selected.join(', ') || 'none'}`);
+          }}
+        />
+        <div><Story/></div>
+        <button type="submit" form="story-form">Submit</button>
+      </>
+    ),
+  ],
+  args: {
+    form: 'story-form',
+    name: 'story-listbox-multi',
+  },
 };

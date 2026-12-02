@@ -173,14 +173,20 @@ export const SelectComboBoxMulti = Object.assign(
       ref,
       label,
       formatSelected,
-      // Dropdown
+      
+      // Form association props
+      form,
+      name,
+      
+      // Dropdown props
       options,
       defaultSelected,
       selected,
       onSelectedChange,
       renderSelectedInline = true,
       dropdownProps = {},
-      // Input
+      
+      // Input props
       filter,
       onFilterChange,
       Input = InputDefault,
@@ -298,6 +304,8 @@ export const SelectComboBoxMulti = Object.assign(
         placement="bottom-start"
         offset={1} // Make the dropdown flush with the input element
         {...dropdownProps}
+        form={form}
+        name={name}
         selected={selectedState}
         //defaultSelected={defaultSelected} // Do not pass, since `selectedState` is controlled
         onSelectedChange={mergeCallbacks([handleSelectedChange, requestSelectedChange])}
@@ -312,7 +320,6 @@ export const SelectComboBoxMulti = Object.assign(
               placeholder: 'Select options',
               'aria-disabled': true,
               className: cx(cl['bk-select-combo-box-multi']),
-              formValue: Array.from(selectedOptions) ?? undefined,
               actions: (
                 <InputAction
                   // Note: the toggle button should be focusable, but not in tab sequence, according to:

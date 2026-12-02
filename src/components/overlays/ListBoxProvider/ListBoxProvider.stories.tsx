@@ -46,7 +46,7 @@ export default {
   argTypes: {
   },
   args: {
-    label: 'Test menu provider',
+    label: 'Test list box provider',
     children: ({ props, selectedOption }) => (
       <Button kind="primary" {...props()}>
         {selectedOption !== null ? `Selected: ${formatFruitLabel(selectedOption)}` : 'Open dropdown'}
@@ -187,4 +187,26 @@ const ListBoxProviderWithRefC = (props: React.ComponentProps<typeof ListBoxProvi
 };
 export const ListBoxProviderWithRef: Story = {
   render: args => <ListBoxProviderWithRefC {...args}/>,
+};
+
+export const ListBoxProviderInForm: Story = {
+  decorators: [
+    Story => (
+      <>
+        <form
+          id="story-form"
+          onSubmit={event => {
+            event.preventDefault();
+            notify.info(`You have chosen: ${new FormData(event.currentTarget).get('story-listbox') ?? '(none)'}`);
+          }}
+        />
+        <div><Story/></div>
+        <button type="submit" form="story-form">Submit</button>
+      </>
+    ),
+  ],
+  args: {
+    form: 'story-form',
+    name: 'story-listbox',
+  },
 };

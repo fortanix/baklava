@@ -70,6 +70,11 @@ export const Select = Object.assign(
       Input = InputDefault,
       containerProps,
       inputProps,
+      
+      // Form association props
+      form,
+      name,
+      
       // Dropdown props
       defaultSelected,
       selected,
@@ -104,6 +109,8 @@ export const Select = Object.assign(
         placement="bottom-start"
         offset={0} // Make the dropdown flush with the input element
         {...dropdownProps}
+        form={form}
+        name={name}
         selected={selected}
         defaultSelected={defaultSelected}
         onSelectedChange={onSelectedChange}
@@ -117,7 +124,6 @@ export const Select = Object.assign(
               placeholder: 'Select an option',
               'aria-disabled': true,
               className: cx(cl['bk-select'], { [cl['bk-select--open']]: open }),
-              formValue: selectedOption ?? undefined,
               actions: (
                 <InputAction
                   // Note: the toggle button should be focusable, but not in tab sequence, according to:

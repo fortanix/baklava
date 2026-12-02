@@ -10,6 +10,7 @@ import { fruits, generateUsers } from '../../../../util/storybook/StorybookUtils
 import { notify } from '../../../overlays/ToastProvider/ToastProvider.tsx';
 import { Icon } from '../../../graphics/Icon/Icon.tsx';
 import { Button } from '../../../actions/Button/Button.tsx';
+import { Input } from '../Input/Input.tsx';
 
 import { type SelectedState, ListBox } from './ListBox.tsx';
 
@@ -326,11 +327,13 @@ export const ListBoxInForm: Story = {
     name: 'story-listbox',
     children: (
       <>
+        <ListBox.Static><Input placeholder="Focus me and hit Enter"/></ListBox.Static>
         {fruits.map(fruit =>
           <ListBox.Option key={fruit} itemKey={fruit} label={fruit}/>
         )}
       </>
     ),
+    defaultSelected: 'Blueberry',
   },
 };
 

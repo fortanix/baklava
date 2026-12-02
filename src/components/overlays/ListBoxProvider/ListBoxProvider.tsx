@@ -8,6 +8,7 @@ import { mergeCallbacks, mergeRefs, mergeProps } from '../../../util/reactUtil.t
 import { useControllableStateFromProps } from '../../../util/hooks/useControllableState.ts';
 
 // Components
+import { InputFormAssociation } from '../../forms/controls/Input/Input.tsx';
 import {
   type ItemKey,
   type SelectedState,
@@ -118,6 +119,10 @@ export const ListBoxProvider = Object.assign(
       children,
       items,
       menuSize,
+      
+      // Form association props
+      form,
+      name,
       
       // Floating element props
       role = 'listbox',
@@ -237,6 +242,25 @@ export const ListBoxProvider = Object.assign(
       //get floatingEl() { return floatingRef.current; },
     }), [openState, requestOpenChange, selectedState, requestSelectedChange]);
     
+    // Delegate 'Enter' key to the hidden input for form submissions
+    const hiddenInputRef = React.useRef<React.ComponentRef<typeof InputFormAssociation>>(null);
+    const handleEnterKey = React.useCallback((event: React.KeyboardEvent) => {
+      const isFormAssociated = typeof form === 'string' || (typeof name === 'string' && name !== '');
+      if (isFormAssociated && event.key === 'Enter') {
+        const formElement = hiddenInputRef.current?.formElement;
+        if (formElement) {
+          // Submit the form (after a timeout to allow the `<input>` to be updated in response to the Enter key event)
+          window.setTimeout(formElement.requestSubmit.bind(formElement), 0);
+        }
+      }
+    }, [form, name]);
+    const handleEnterKeyOnAnchor = React.useCallback((event: React.KeyboardEvent) => {
+      const isFormAssociated = typeof form === 'string' || (typeof name === 'string' && name !== '');
+      if (isFormAssociated && event.key === 'Enter') {
+        event.preventDefault(); // Do not open the popover on Enter
+        handleEnterKey(event);
+      }
+    }, [handleEnterKey, form, name]);
     
     // Render popover
     const floatingProps = getFloatingProps({
@@ -247,8 +271,11 @@ export const ListBoxProvider = Object.assign(
       <ListBox
         {...mergeProps(
           floatingProps,
+          {
+            ref: mergeRefs<React.ComponentRef<typeof ListBox>>(menuRef, refs.setFloating),
+            onKeyDown: handleEnterKey,
+          },
           propsRest,
-          { ref: mergeRefs<React.ComponentRef<typeof ListBox>>(menuRef, refs.setFloating) },
         )}
         size={menuSize}
         label={label}
@@ -277,11 +304,15 @@ export const ListBoxProvider = Object.assign(
       getReferenceProps,
       refs,
       getRenderArgs,
+      onKeyDown: handleEnterKeyOnAnchor,
     });
     
     return (
       <>
         {anchor}
+        {typeof name === 'string' && name !== '' &&
+          <InputFormAssociation ref={hiddenInputRef} form={form} name={name} value={selectedState}/>
+        }
         {popover}
       </>
     );

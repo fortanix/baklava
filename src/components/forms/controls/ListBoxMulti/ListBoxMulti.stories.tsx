@@ -10,6 +10,7 @@ import { fruits, generateUsers } from '../../../../util/storybook/StorybookUtils
 import { notify } from '../../../overlays/ToastProvider/ToastProvider.tsx';
 import { Icon } from '../../../graphics/Icon/Icon.tsx';
 import { Button } from '../../../actions/Button/Button.tsx';
+import { Input } from '../Input/Input.tsx';
 import { InputSearch } from '../Input/InputSearch.tsx';
 
 import { type ItemKey, type ListBoxMultiRef, ListBoxMulti } from './ListBoxMulti.tsx';
@@ -337,6 +338,15 @@ export const ListBoxMultiInForm: Story = {
   args: {
     form: 'story-form',
     name: 'story-listbox-multi',
+    children: (
+      <>
+        <ListBoxMulti.Static><Input placeholder="Focus me and hit Enter"/></ListBoxMulti.Static>
+        {fruits.map(fruit =>
+          <ListBoxMulti.Option key={fruit} itemKey={fruit} label={fruit}/>
+        )}
+      </>
+    ),
+    defaultSelected: new Set(['Blueberry', 'Mango']),
   },
 };
 

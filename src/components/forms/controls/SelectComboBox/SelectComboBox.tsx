@@ -93,6 +93,11 @@ export const SelectComboBox = Object.assign(
       filter,
       //defaultFilter, // Not useful (since we update the filter on focus anyway)
       onFilterChange,
+      
+      // Form association props
+      form,
+      name,
+      
       // Dropdown props
       defaultSelected,
       selected,
@@ -202,6 +207,8 @@ export const SelectComboBox = Object.assign(
         placement="bottom-start"
         offset={1} // Make the dropdown flush with the input element
         {...dropdownProps}
+        form={form}
+        name={name}
         selected={selected}
         defaultSelected={defaultSelected}
         onSelectedChange={mergeCallbacks([handleSelectedChange, onSelectedChange])}
@@ -216,7 +223,6 @@ export const SelectComboBox = Object.assign(
               placeholder: 'Select an option',
               'aria-disabled': true,
               className: cx(cl['bk-select-combo-box']),
-              formValue: selectedOption ?? undefined,
               actions: (
                 <InputAction
                   // Note: the toggle button should be focusable, but not in tab sequence, according to:

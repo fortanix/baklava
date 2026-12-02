@@ -214,17 +214,21 @@ export const InputInFormWithCustomValue: Story = {
 };
 
 const InputInFormWithCustomValueArrayC = (props: InputArgs) => {
+  const [value, setValue] = React.useState('Each word becomes one form value');
+  
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const values = new FormData(event.currentTarget).getAll('story-input[]');
     notify.info(`You have submitted: ${values.join(', ') || '(none)'}`);
   };
+  
   return (
     <>
       <form id="story-form" onSubmit={handleSubmit}/>
       <p>
-        <Input {...props} form="story-form" name="story-input" defaultValue="Some value"
-          formValue={['custom1', 'custom2']}
+        <Input {...props} automaticResize form="story-form" name="story-input" value={value}
+          onChange={event => { setValue(event.target.value); }}
+          formValue={value.split(' ')}
         />
       </p>
       <p><button form="story-form" type="submit">Submit</button></p>

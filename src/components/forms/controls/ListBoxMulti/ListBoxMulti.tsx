@@ -15,6 +15,7 @@ import {
   useListBoxMultiItem,
 } from '../../../util/collections/ListBoxMultiStore.ts';
 
+import { InputFormAssociation } from '../Input/Input.tsx';
 import { MenuList } from '../../../actions/MenuList/MenuList.tsx';
 
 import cl from './ListBoxMulti.module.scss';
@@ -87,45 +88,12 @@ export const ListBoxMultiOption = ({ itemKey, ...propsRest }: ListBoxMultiOption
 // List box
 //
 
-type HiddenSelectedStateProps = Omit<React.ComponentProps<'input'>, 'value' | 'defaultValue' | 'onChange'>;
+type HiddenSelectedStateProps = Omit<React.ComponentProps<typeof InputFormAssociation>, 'value'>;
 /** Hidden input, so that this component can be connected to a <form> element. */
-const HiddenSelectedState = ({ ref, name, form, ...inputProps }: HiddenSelectedStateProps) => {
+const HiddenSelectedState = (inputProps: HiddenSelectedStateProps) => {
   const selectedItemKeys = useListBoxMultiSelector(s => s.selectedItemKeys);
-  
-  if (selectedItemKeys.size === 0) {
-    // When there is no selected item, we will still render the input (so that we can get the `input.form`
-    // association), but we will leave the `name` blank. This way, form submit handlers can distinguish between
-    // "no selected" and "selected an item with key = empty string".
-    return (
-      <input
-        ref={ref}
-        name={undefined}
-        form={form}
-        type="hidden"
-        {...inputProps}
-        value=""
-        defaultValue={undefined}
-        onChange={undefined}
-      />
-    );
-  }
-  
-  return Array.from(selectedItemKeys).map((itemKey, index) =>
-    <input
-      // Pass the `ref` to the first available input (this is used to get the associated form element)
-      ref={index === 0 ? ref : undefined}
-      key={itemKey}
-      name={`${name}[]`}
-      form={form}
-      type="hidden"
-      {...inputProps}
-      value={itemKey}
-      defaultValue={undefined}
-      onChange={undefined}
-    />
-  );
+  return <InputFormAssociation {...inputProps} value={selectedItemKeys}/>
 };
-
 
 type PropsOmit = 'ref' | keyof SelectedStateProps;
 export type ListBoxMultiProps = Omit<React.ComponentProps<typeof MenuList>, PropsOmit> & SelectedStateProps & {
@@ -235,7 +203,7 @@ export const ListBoxMulti = Object.assign(
     const hiddenInputRef = React.useRef<React.ComponentRef<typeof HiddenSelectedState>>(null);
     const handleKeyDown = React.useCallback((event: React.KeyboardEvent) => {
       if (event.key === 'Enter') {
-        const form = hiddenInputRef.current?.form;
+        const form = hiddenInputRef.current?.formElement;
         if (form) {
           // Submit the form (after a timeout to allow the `<input>` to be updated in response to the Enter key event)
           window.setTimeout(form.requestSubmit.bind(form), 0);
@@ -262,7 +230,7 @@ export const ListBoxMulti = Object.assign(
           )}
           empty={isEmpty}
         >
-          {typeof name === 'string' &&
+          {typeof name === 'string' && name !== '' &&
             <HiddenSelectedState ref={hiddenInputRef} form={form} name={name} {...inputProps}/>
           }
           {children}

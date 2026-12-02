@@ -15,6 +15,7 @@ import {
   useListBoxItem,
 } from '../../../util/collections/ListBoxStore.ts';
 
+import { InputFormAssociation } from '../Input/Input.tsx';
 import { MenuList } from '../../../actions/MenuList/MenuList.tsx';
 
 import cl from './ListBox.module.scss';
@@ -84,26 +85,11 @@ export const ListBoxOption = ({ itemKey, ...propsRest }: ListBoxOptionProps) => 
 // List box
 //
 
-type HiddenSelectedStateProps = Omit<React.ComponentProps<'input'>, 'value' | 'defaultValue' | 'onChange'>;
+type HiddenSelectedStateProps = Omit<React.ComponentProps<typeof InputFormAssociation>, 'value'>;
 /** Hidden input, so that this component can be connected to a <form> element. */
-const HiddenSelectedState = ({ ref, name, form, ...inputProps }: HiddenSelectedStateProps) => {
+const HiddenSelectedState = (inputProps: HiddenSelectedStateProps) => {
   const selectedItemKey = useListBoxSelector(s => s.selectedItemKey);
-  
-  return (
-    <input
-      ref={ref}
-      // When there is no selected item, we will still render the input (so that we can get the `input.form`
-      // association), but we will leave the `name` blank. This way, form submit handlers can distinguish between
-      // "no selected" and "selected an item with key = empty string".
-      name={typeof selectedItemKey === 'string' ? name : undefined}
-      form={form}
-      type="hidden"
-      {...inputProps}
-      value={selectedItemKey ?? ''}
-      defaultValue={undefined}
-      onChange={undefined}
-    />
-  );
+  return <InputFormAssociation {...inputProps} value={selectedItemKey}/>
 };
 
 type PropsOmit = 'ref' | keyof SelectedStateProps;
@@ -118,7 +104,7 @@ export type ListBoxProps = Omit<React.ComponentProps<typeof MenuList>, PropsOmit
   form?: undefined | string,
   
   /** Any additional props to apply to the internal `<input type="hidden"/>`. */
-  inputProps?: undefined | HiddenSelectedStateProps,
+  inputProps?: undefined | React.ComponentProps<typeof InputFormAssociation>,
   
   /** Legacy alias for `onSelectedChange`, for backwards compatbility. @deprecated */
   onSelect?: undefined | ((selected: SelectedState) => void),
@@ -192,7 +178,7 @@ export const ListBox = Object.assign(
     const hiddenInputRef = React.useRef<React.ComponentRef<typeof HiddenSelectedState>>(null);
     const handleKeyDown = React.useCallback((event: React.KeyboardEvent) => {
       if (event.key === 'Enter') {
-        const form = hiddenInputRef.current?.form;
+        const form = hiddenInputRef.current?.formElement;
         if (form) {
           // Submit the form (after a timeout to allow the `<input>` to be updated in response to the Enter key event)
           window.setTimeout(form.requestSubmit.bind(form), 0);
@@ -219,7 +205,7 @@ export const ListBox = Object.assign(
           )}
           empty={isEmpty}
         >
-          {typeof name === 'string' &&
+          {typeof name === 'string' && name !== '' &&
             <HiddenSelectedState ref={hiddenInputRef} form={form} name={name} {...inputProps}/>
           }
           {children}

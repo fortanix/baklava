@@ -301,6 +301,7 @@ const useFocusInteractive = (context: FloatingContext, options: UseFocusInteract
       event.preventDefault(); // Prevent scrolling
       onOpenChange(true, event.nativeEvent, 'list-navigation');
     }
+    
     if (event.key === 'Enter' || event.key === ' ') {
       onOpenChange(!context.open, event.nativeEvent, 'reference-press');
     }
@@ -433,7 +434,8 @@ const useComboBoxInteraction = (context: FloatingContext, options: UseComboBoxOp
       event.preventDefault(); // Prevent scrolling
       onOpenChange(true, event.nativeEvent, 'list-navigation');
     }
-    if (event.key === 'Enter' || event.key === ' ') {
+    // Note: check for `event.defaultPrevented` to allow consumers to override this behavior
+    if ((event.key === 'Enter' || event.key === ' ') && !event.defaultPrevented) {
       onOpenChange(!context.open, event.nativeEvent, 'reference-press');
     }
   }, [context.open, enabled, onOpenChange]);
