@@ -51,14 +51,26 @@ type SelectedListProps = React.ComponentProps<'div'> & {
   
   /** Any additional actions to show at the end of the selected list. */
   actions?: undefined | React.ReactNode,
+  
+  /** Callback that is called when the element loses focus (e.g. due to an element being deleted). */
+  onLoseFocus?: undefined | (() => void),
 };
 export const SelectedList = (props: SelectedListProps) => {
-  const { formatSelected, selected, onSelectedChange, showClearAction = true, actions, ...propsRest } = props;
+  const {
+    formatSelected,
+    selected,
+    onSelectedChange,
+    showClearAction = true,
+    actions,
+    onLoseFocus,
+    ...propsRest
+  } = props;
   
   const handleRemove = React.useCallback((itemKey: ItemKey) => () => {
     const selectedUpdated = new Set([...selected].filter(current => current !== itemKey));
     onSelectedChange({ selected: selectedUpdated });
-  }, [selected, onSelectedChange]);
+    onLoseFocus?.();
+  }, [selected, onSelectedChange, onLoseFocus]);
   
   const handleClick = React.useCallback((event: React.MouseEvent) => {
     // When the user clicks the remove button, prevent triggering the dropdown click behavior
@@ -290,6 +302,7 @@ export const SelectComboBoxMulti = Object.assign(
         onSelectedChange={mergeCallbacks([handleSelectedChange, requestSelectedChange])}
         onKeyDown={handleSelectedListKeyDown}
         showClearAction={false}
+        onLoseFocus={() => { inputRef.current?.focus({ preventScroll: true }); }}
       />
     );
     
