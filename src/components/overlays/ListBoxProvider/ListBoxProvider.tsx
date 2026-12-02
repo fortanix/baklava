@@ -127,7 +127,7 @@ export const ListBoxProvider = Object.assign(
       // Floating element props
       role = 'listbox',
       triggerAction,
-      keyboardInteractions,
+      keyboardInteractions = 'form-control',
       placement,
       offset,
       popoverBehavior,
@@ -254,13 +254,6 @@ export const ListBoxProvider = Object.assign(
         }
       }
     }, [form, name]);
-    const handleEnterKeyOnAnchor = React.useCallback((event: React.KeyboardEvent) => {
-      const isFormAssociated = typeof form === 'string' || (typeof name === 'string' && name !== '');
-      if (isFormAssociated && event.key === 'Enter') {
-        event.preventDefault(); // Do not open the popover on Enter
-        handleEnterKey(event);
-      }
-    }, [handleEnterKey, form, name]);
     
     // Render popover
     const floatingProps = getFloatingProps({
@@ -304,7 +297,7 @@ export const ListBoxProvider = Object.assign(
       getReferenceProps,
       refs,
       getRenderArgs,
-      onKeyDown: handleEnterKeyOnAnchor,
+      onKeyDown: handleEnterKey,
     });
     
     return (

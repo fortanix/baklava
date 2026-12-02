@@ -434,8 +434,7 @@ const useComboBoxInteraction = (context: FloatingContext, options: UseComboBoxOp
       event.preventDefault(); // Prevent scrolling
       onOpenChange(true, event.nativeEvent, 'list-navigation');
     }
-    // Note: check for `event.defaultPrevented` to allow consumers to override this behavior
-    if ((event.key === 'Enter' || event.key === ' ') && !event.defaultPrevented) {
+    if (event.key === 'Enter' || event.key === ' ') {
       onOpenChange(!context.open, event.nativeEvent, 'reference-press');
     }
   }, [context.open, enabled, onOpenChange]);

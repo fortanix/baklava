@@ -127,7 +127,7 @@ export const ListBoxMultiProvider = Object.assign(
       // Floating element props
       role = 'listbox',
       triggerAction,
-      keyboardInteractions,
+      keyboardInteractions = 'form-control',
       placement,
       offset,
       popoverBehavior,
@@ -226,17 +226,15 @@ export const ListBoxMultiProvider = Object.assign(
         const formElement = hiddenInputRef.current?.formElement;
         if (formElement) {
           // Submit the form (after a timeout to allow the `<input>` to be updated in response to the Enter key event)
-          window.setTimeout(formElement.requestSubmit.bind(formElement), 0);
+          window.setTimeout(() => {
+            formElement.requestSubmit();
+            
+            // Close the menu, if open. Keep a 150ms delay to still show any CSS animations.
+            window.setTimeout(() => { requestOpenChange({ open: false }); }, 150);
+          }, 0);
         }
       }
-    }, [form, name]);
-    const handleEnterKeyOnAnchor = React.useCallback((event: React.KeyboardEvent) => {
-      const isFormAssociated = typeof form === 'string' || (typeof name === 'string' && name !== '');
-      if (isFormAssociated && event.key === 'Enter') {
-        event.preventDefault(); // Do not open the popover on Enter
-        handleEnterKey(event);
-      }
-    }, [handleEnterKey, form, name]);
+    }, [requestOpenChange, form, name]);
     
     // Render popover
     const floatingProps = getFloatingProps({
@@ -280,7 +278,7 @@ export const ListBoxMultiProvider = Object.assign(
       getReferenceProps,
       refs,
       getRenderArgs,
-      onKeyDown: handleEnterKeyOnAnchor,
+      onKeyDown: handleEnterKey,
     });
     
     return (
