@@ -313,7 +313,6 @@ export const SelectComboBoxMulti = Object.assign(
         items={options}
         triggerAction="combobox"
         popoverBehavior="auto" // FIXME: should just make this the new default in `ListBoxMultiProvider`?
-        keyboardInteractions="form-control"
         placement="bottom-start"
         offset={1} // Make the dropdown flush with the input element
         {...dropdownProps}

@@ -245,6 +245,13 @@ export const ListBoxProvider = Object.assign(
     // Delegate 'Enter' key to the hidden input for form submissions
     const hiddenInputRef = React.useRef<React.ComponentRef<typeof InputFormAssociation>>(null);
     const handleEnterKey = React.useCallback((event: React.KeyboardEvent) => {
+      // We do not need to handle the Enter key for native form elements
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement
+        || (event.target instanceof HTMLButtonElement && event.target.type === 'submit')
+      ) {
+        return;
+      }
+      
       const isFormAssociated = typeof form === 'string' || (typeof name === 'string' && name !== '');
       if (isFormAssociated && event.key === 'Enter') {
         const formElement = hiddenInputRef.current?.formElement;
@@ -264,10 +271,7 @@ export const ListBoxProvider = Object.assign(
       <ListBox
         {...mergeProps(
           floatingProps,
-          {
-            ref: mergeRefs<React.ComponentRef<typeof ListBox>>(menuRef, refs.setFloating),
-            onKeyDown: handleEnterKey,
-          },
+          { ref: mergeRefs<React.ComponentRef<typeof ListBox>>(menuRef, refs.setFloating) },
           propsRest,
         )}
         size={menuSize}

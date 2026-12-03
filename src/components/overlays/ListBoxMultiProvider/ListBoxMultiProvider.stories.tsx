@@ -226,7 +226,7 @@ export const ListBoxMultiProviderInForm: Story = {
           onSubmit={event => {
             event.preventDefault();
             const selected = new FormData(event.currentTarget).getAll('story-listbox-multi[]');
-            notify.info(`You have chosen: ${selected.join(', ') || 'none'}`);
+            notify.info(`You have chosen: ${selected.join(', ') || '(none)'}`);
           }}
         />
         <div><Story/></div>
