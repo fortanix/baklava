@@ -35,6 +35,54 @@ const InputAction = (props: React.ComponentProps<typeof IconButton>) => {
   );
 };
 
+type InputFormAssociationProps = Omit<React.ComponentProps<'input'>, 'ref' | 'value'> & {
+  ref?: undefined | React.Ref<{ formElement: null | HTMLFormElement }>,
+  value: null | string | Array<string> | Set<string>,
+};
+export const InputFormAssociation = (props: InputFormAssociationProps) => {
+  const { ref, name, form, value, ...propsRest } = props;
+  
+  const refInternal = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => ({
+    formElement: refInternal.current?.form ?? null,
+  }), []);
+  
+  // Note: `name=""` (empty string) is considered the same as "no name" by browsers (will not be included in `FormData`)
+  if (typeof name !== 'string' || name === '') { return null; }
+  
+  const renderHiddenInputs = () => {
+    if (typeof value === 'string') {
+      return <input {...propsRest} ref={refInternal} type="hidden" form={form} name={name} value={value}/>;
+    } else if (Array.isArray(value) || value instanceof Set) {
+      const nameArr = `${name}[]`; // Add brackets suffix to indicate this is a list of multiple values
+      return Array.from(value).map((value, index) =>
+        <input
+          // biome-ignore lint/suspicious/noArrayIndexKey: There is no other unique key available.
+          key={index}
+          {...propsRest}
+          ref={index === 0 ? refInternal : undefined}
+          type="hidden"
+          form={form}
+          name={nameArr}
+          value={value}
+        />
+      );
+    } else {
+      return null;
+    }
+  };
+  
+  // In case we are not rendering any `<input/>` elements, we need a placeholder to add the `ref` to
+  const shouldUsePlaceholderInput = value === null || (Array.isArray(value) && value.length === 0)
+    || (value instanceof Set && value.size === 0);
+  return (
+    <>
+      {ref && shouldUsePlaceholderInput && <input type="hidden" ref={refInternal} form={form}/>}
+      {renderHiddenInputs()}
+    </>
+  );
+};
+
 type InputSpecificProps = Omit<InputUtil.InputSpecificProps, 'type'>;
 type InputContainerProps = Omit<ComponentProps<'div'>, 'ref' | 'prefix' | keyof InputSpecificProps>;
 export type InputProps = InputContainerProps & InputSpecificProps & {
@@ -47,14 +95,20 @@ export type InputProps = InputContainerProps & InputSpecificProps & {
   /** Whether this component should be unstyled. */
   unstyled?: undefined | boolean,
   
-  /** The type of the input. */
-  type?: undefined | Exclude<ComponentProps<'input'>['type'], 'button' | 'submit' | 'reset'>,
+  /** The type of the input. Note: submit buttons are not supported here, use `SubmitButton` instead. */
+  type?: undefined | Exclude<ComponentProps<'input'>['type'], 'button' | 'submit' | 'image' | 'reset'>,
   
-  /** Props to apply to the container element. */
-  containerProps?: React.ComponentProps<'span'>,
+  /**
+   * Form value. If not `undefined`, will override `value` for the internal form-associated value of this input.
+   * - When `null`, will not render any input (hence `FormData` will return `undefined` for that field name).
+   * - When `string` (even if empty string), will render a single input with field name = `${name}`.
+   * - When `Array` (even if empty array), will render one hidden input per element with field name = `${name}[]`.
+   * - When `Set` (even if empty set), will render one hidden input per element with field name = `${name}[]`.
+   */
+  formValue?: undefined | InputFormAssociationProps['value'],
   
-  /** Props to apply to the inner `<input/>` element. */
-  inputProps?: React.ComponentProps<'input'>,
+  /** Whether the input should resize automatically to fit the content. Default: `false`. */
+  automaticResize?: undefined | boolean,
   
   /** A custom `Icon` component. */
   Icon?: undefined | React.ComponentType<InputIconProps>,
@@ -74,12 +128,11 @@ export type InputProps = InputContainerProps & InputSpecificProps & {
   /** Any additional actions to show after the input control. Use `<Input.Action/>` for a preset action element. */
   actions?: undefined | React.ReactNode,
   
-  /**
-   * Whether the textarea should resize automatically, with `field-sizing: content`.
-   * Note that browser support is still somewhat limited:
-   * https://developer.mozilla.org/en-US/docs/Web/CSS/field-sizing
-   */
-  automaticResize?: undefined | boolean,
+  /** Props to apply to the container element. */
+  containerProps?: React.ComponentProps<'span'>,
+  
+  /** Props to apply to the inner `<input/>` element. */
+  inputProps?: React.ComponentProps<'input'>,
 };
 /**
  * A text input control.
@@ -92,15 +145,21 @@ export const Input = Object.assign(
       ref,
       unstyled = false,
       type = 'text',
-      containerProps = {},
-      inputProps = {},
+      
+      // Form-association props
+      name,
+      form,
+      formValue,
+      
+      automaticResize = false,
       Icon = (IconDefault as React.ComponentType<InputIconProps>),
       icon,
       iconLabel,
       iconProps = {},
       prefix,
       actions,
-      automaticResize,
+      containerProps = {},
+      inputProps = {},
       ...propsRest
     } = props;
     
@@ -132,6 +191,10 @@ export const Input = Object.assign(
       throw new Error(`When you specify an 'icon' on 'Input', you must also specify the 'iconLabel'.`);
     }
     
+    // Form association logic
+    const useHiddenFormValue = typeof formValue !== 'undefined';
+    const formAssociationProps = { form, name };
+    
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: Visual-only convenience.
       <span
@@ -145,22 +208,29 @@ export const Input = Object.assign(
           className,
         )}
         onMouseDown={mergeCallbacks(
-          [handleContainerClick, containerProps.onMouseDown, propsExtracted.containerProps.onMouseDown]
+          [handleContainerClick, containerProps.onMouseDown, propsExtracted.containerProps.onMouseDown],
         )}
       >
         {(icon || Icon !== IconDefault) &&
           <Icon icon={icon} aria-label={iconLabel} {...iconProps} className={cx('input-icon', iconProps.className)}/>
         }
         {prefix}
-        <input
-          id={id}
-          {...inputProps}
-          {...propsExtracted.inputProps}
-          ref={mergeRefs(inputRef, inputProps?.ref, ref)}
-          type={type}
-          className={cx(cl['bk-input__input'], inputProps?.className)}
-        />
-        {actions}
+        
+        {/* Wrap the input and actions in a separate `<span>` so we can keep them together in case of `flex-wrap`. */}
+        <span className={cx(cl['bk-input__input-with-actions'], inputProps?.className)}>
+          <input
+            id={id}
+            {...inputProps}
+            {...propsExtracted.inputProps}
+            {...useHiddenFormValue ? {} : formAssociationProps}
+            ref={mergeRefs(inputRef, inputProps?.ref, ref)}
+            type={type}
+            className={cx(cl['bk-input__input'], inputProps?.className)}
+          />
+          {actions}
+        </span>
+        
+        {useHiddenFormValue && <InputFormAssociation {...formAssociationProps} value={formValue}/>}
       </span>
     );
   },
