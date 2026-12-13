@@ -23,12 +23,19 @@ export default {
   },
   args: {
     userName: 'Anand Kashyap',
+    children: (
+      <>
+        <UserMenu.Action itemKey="action-1" label="Action 1" onPress={() => {}}/>
+        <UserMenu.Action itemKey="action-2" label="Action 2" onPress={() => {}}/>
+      </>
+    ),
   },
   render: (args) => <UserMenu {...args}/>,
 } satisfies Meta<UserMenuArgs>;
 
 
 export const UserMenuStandard: Story = {};
+export const UserMenuEmpty: Story = { args: { children: undefined } };
 
 export const UserMenuWithOverflow: Story = {
   args: {

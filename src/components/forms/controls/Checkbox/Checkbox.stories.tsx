@@ -132,3 +132,17 @@ export const CheckboxLabeledDisabled: Story = {
     disabled: true,
   },
 };
+
+export const CheckboxRtl: Story = {
+  decorators: [Story => <div dir="rtl">Test <Story/></div>],
+  args: {
+    defaultChecked: true,
+  },
+};
+
+export const CheckboxVertical: Story = {
+  decorators: [Story => <div style={{ writingMode: 'vertical-rl' }}>Test <Story/></div>],
+  args: {
+    defaultChecked: true,
+  },
+};

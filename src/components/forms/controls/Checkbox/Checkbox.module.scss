@@ -40,6 +40,10 @@
     
     $bk-checkbox-transition-duration: 120ms;
     
+    // Checkbox only makes sense in one orientation
+    direction: ltr;
+    writing-mode: horizontal-tb;
+    
     flex-shrink: 0;
     cursor: pointer;
     
