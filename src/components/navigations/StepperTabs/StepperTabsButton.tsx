@@ -39,6 +39,8 @@ export const StepperTabsButton = React.memo(({ tabKey, ...propsRest }: StepperTa
   
   return (
     <TabTrigger
+      // Note: the role will already be set implicitly through `focusgroup`, but we want to set it explicitly so that
+      // the right `aria` attributes are set by `TabTrigger` (`aria-checked` rather than `aria-pressed`).
       role="tab"
       {...mergeProps(
         itemProps,
@@ -47,13 +49,9 @@ export const StepperTabsButton = React.memo(({ tabKey, ...propsRest }: StepperTa
       id={tabKey}
       selected={selected}
       onSelectedChange={handleSelectedChange}
-      //TODO - add focus controls
       //focusgroupstart={isSelected ? '' : undefined} // Not needed, rely on `focusgroup` memory instead
-      // size={containerProps.size} // Do not let this be overridden locally (doesn't make sense to have mixed sizes)
       disabled={containerProps.disabled || propsRest.disabled}
       nonactive={containerProps.nonactive || propsRest.nonactive}
-      aria-controls={`tabpanel-${tabKey}`}
-      {...!selected ? { tabIndex: -1 } : {}}
     />
   );
 });
