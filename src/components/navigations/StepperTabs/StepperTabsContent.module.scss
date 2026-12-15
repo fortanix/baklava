@@ -8,6 +8,6 @@
   .bk-stepper-tabs__content {
     padding: bk.$spacing-7;
     background: bk.$theme-panel-background-secondary;
-    height: 100%;
+    block-size: 100%;
   }
 }
