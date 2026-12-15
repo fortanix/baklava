@@ -67,7 +67,6 @@ export default {
             `}
           />
         </StepperTabs.List>
-
         <StepperTabs.Body>
           <StepperTabs.Content tabKey="step_1">Content 1</StepperTabs.Content>
           <StepperTabs.Content tabKey="step_2">Content 2</StepperTabs.Content>
@@ -121,7 +120,7 @@ const StepperTabsControlledC = ({
       <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem' }}>
         <Button
           kind="secondary"
-          disabled={currentIndex <= 0}
+          disabled={currentIndex === 0}
           onPress={() => setSelectedStep(steps[currentIndex - 1] ?? selectedStep)}
         >
           Back
@@ -129,7 +128,7 @@ const StepperTabsControlledC = ({
 
         <Button
           kind="primary"
-          disabled={currentIndex >= steps.length - 1}
+          disabled={currentIndex === steps.length - 1}
           onPress={() => setSelectedStep(steps[currentIndex + 1] ?? selectedStep)}
         >
           Next
