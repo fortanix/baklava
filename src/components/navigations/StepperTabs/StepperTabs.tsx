@@ -8,6 +8,7 @@ import { classNames as cx, type ComponentProps } from '../../../util/componentUt
 import { mergeProps } from '../../../util/reactUtil.ts';
 import { ItemKey } from '../../util/collections/CollectionStore.tsx';
 import { useRadioGroup } from '../../util/collections/RadioGroupStore.tsx';
+import { useFocusGroup } from '../../../util/hooks/useFocusGroup.ts';
 
 import { StepperTabsButton, StepperTabsContext } from './StepperTabsButton.tsx';
 import { StepperTabsList } from './StepperTabsList.tsx';
@@ -71,13 +72,23 @@ export const StepperTabs = Object.assign((props: StepperTabsProps) => {
     defaultStateFallback: null,
     onStateChange: onSelectedChange,
   });
+  
+  /*
+  References:
+  - https://github.com/microsoft/polyfills/blob/main/packages/focusgroup/README.md
+  */
+  const focusGroupProps = useFocusGroup({ focusGroup: 'tablist block nowrap' });
     
   return (
     <StepperTabsContext value={stepperTabsContext}>
       <RadioGroupProvider value={radioGroupContext}>
         <div
+          role="tablist"
+          aria-orientation="vertical"
           {...mergeProps(
+            focusGroupProps,
             propsRest,
+            radioGroupProps,
             {
             ref,
             className: cx(

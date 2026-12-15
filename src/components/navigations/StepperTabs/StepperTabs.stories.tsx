@@ -53,29 +53,23 @@ export default {
           />
         </StepperTabs.List>
         <StepperTabs.Body>
-          <StepperTabs.Content tabKey="step_1">
-            Content 1
-          </StepperTabs.Content>
-          <StepperTabs.Content tabKey="step_2">
-            Content 2
-          </StepperTabs.Content>
-          <StepperTabs.Content tabKey="step_3">
-            Content 3
-          </StepperTabs.Content>
+          <StepperTabs.Content tabKey="step_1">Content 1</StepperTabs.Content>
+          <StepperTabs.Content tabKey="step_2">Content 2</StepperTabs.Content>
+          <StepperTabs.Content tabKey="step_3">Content 3</StepperTabs.Content>
         </StepperTabs.Body>
       </>
     ),
   },
   render: args => {
-    const [selectedStep, setSelectedStep] = React.useState('step_1');
-
+    const { defaultSelected, ...stepperArgs } = args;
+    const [selectedStep, setSelectedStep] = React.useState<string>(defaultSelected ?? 'step_1');
     const steps = ['step_1', 'step_2', 'step_3'];
     const currentIndex = steps.indexOf(selectedStep);
 
     return (
       <div>
         <StepperTabs
-          {...args}
+          {...stepperArgs}
           selected={selectedStep}
           onSelectedChange={selected => setSelectedStep(selected ?? '')}
         />
