@@ -88,10 +88,9 @@ export const SelectMulti = Object.assign(
     
     const InputAction = Input.Action ?? InputDefault.Action;
     
-    // Note: make sure this is always a `string` not `undefined` (since that implies an uncontrolled input)
-    const valueFromSelected = React.useCallback((selectedOptions: SelectedState): string => {
+    const valueFromSelected = React.useCallback((selectedOptions: SelectedState): undefined | string => {
       if (typeof formatSelected === 'function') {
-        return formatSelected(selectedOptions) ?? '';
+        return formatSelected(selectedOptions) ?? undefined;
       } else if (typeof formatItemLabel === 'function') {
         // Note: the old `formatItemLabel` takes a single item, so we need to hardcode the `,` separator here
         return [...selectedOptions.values()].map(selectedOption => formatItemLabel(selectedOption)).join(', ');

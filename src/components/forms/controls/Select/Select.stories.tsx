@@ -2,12 +2,11 @@
 |* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
 |* the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as React from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { LayoutDecorator } from '../../../../util/storybook/LayoutDecorator.tsx';
 
 import { notify } from '../../../overlays/ToastProvider/ToastProvider.tsx';
-import { Input } from '../Input/Input.tsx';
 import { Button } from '../../../actions/Button/Button.tsx';
 
 import { type SelectedState, Select } from './Select.tsx';
@@ -48,7 +47,6 @@ export default {
   argTypes: {
   },
   args: {
-    label: 'Test select',
     placeholder: 'Select a fruit',
     formatSelected: formatFruitLabel,
     options: (
@@ -71,21 +69,6 @@ export const SelectStandardWithDefault: Story = {
   },
 };
 
-const CustomInput: React.ComponentProps<typeof Select>['Input'] = props => (
-  <Input {...props} icon="bell" iconLabel="Bell"/>
-);
-export const SelectWithCustomInput: Story = {
-  args: {
-    Input: CustomInput,
-  },
-};
-export const SelectWithCustomInputAndDefault: Story = {
-  args: {
-    Input: CustomInput,
-    defaultSelected: 'blueberry',
-  },
-};
-
 export const SelectInScrollContainer: Story = {
   decorators: [
     Story => <div style={{ blockSize: '200vb', paddingBlockStart: '30vb' }}><Story/></div>,
@@ -93,28 +76,7 @@ export const SelectInScrollContainer: Story = {
 };
 
 export const SelectFixedLength: Story = {
-  args: {
-    automaticResize: false,
-    label: 'Test select',
-    defaultSelected: 'fixed-length',
-    formatSelected: (itemKey: SelectedState) => {
-      if (itemKey === 'fixed-length') {
-        return 'Fixed length';
-      } else {
-        return formatFruitLabel(itemKey);
-      }
-    },
-    options: (
-      <>
-        <Select.Option key="fixed-length" itemKey="fixed-length"
-          label="Fixed length"
-        />
-        {Object.entries(fruits).map(([fruitKey, fruitName]) =>
-          <Select.Option key={fruitKey} itemKey={fruitKey} label={fruitName}/>
-        )}
-      </>
-    ),
-  },
+  decorators: [Story => <LayoutDecorator size="x-small"><Story/></LayoutDecorator>],
 };
 
 const SelectControlledC = ({ defaultSelected, ...props }: React.ComponentProps<typeof Select>) => {

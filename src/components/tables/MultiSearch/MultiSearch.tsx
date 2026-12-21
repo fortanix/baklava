@@ -400,15 +400,16 @@ export const Suggestions = (props: SuggestionProps) => {
 
   return (
     <MenuProvider
-      className={cx(cl['bk-multi-search__dropdown'], className)}
-      placement='bottom-start'
       ref={dropdownRef}
+      anchorRef={elementRef as React.RefObject<HTMLElement | null>}
+      className={cx(cl['bk-multi-search__dropdown'], className)}
+      placement="bottom-start"
+      placeholderEmpty={null}
       label={label}
       items={items}
       open={active}
       onOpenChange={handleOpenChange}
-      anchorRef={elementRef as React.RefObject<HTMLElement | null>}
-      placeholderEmpty={null}
+      triggerAction="combobox"
     />
   );
 };

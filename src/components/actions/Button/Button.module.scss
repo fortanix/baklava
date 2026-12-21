@@ -152,6 +152,11 @@
           @include bk.text-one-line();
         }
       }
+      
+      .bk-button__suffix {
+        display: flex;
+        align-items: center;
+      }
     }
   }
 }

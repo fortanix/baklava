@@ -178,9 +178,6 @@ const contentWithPageLayoutWithTitle = (
   </AppLayout.Content>
 );
 
-const CustomInput: React.ComponentProps<typeof Select>['Input'] = props => (
-  <Input {...props} icon="bell" iconLabel="Bell"/>
-);
 const projects = {
   p1: 'Connection/Project name',
   p2: 'Connection/Project name 2',
@@ -196,11 +193,11 @@ const title2 = (
     <Select
       label="Select project"
       placeholder="Select project"
+      icon="bell"
       defaultSelected={projects.p1}
       // @ts-ignore FIXME: need a generic `Select<K>` for the `ItemKey` subtype
       formatSelected={itemKey => itemKey === null ? '' : projects[itemKey]}
       options={selectOptions}
-      Input={CustomInput}
     />
   </PageLayout.ScopeSwitcher>
 );

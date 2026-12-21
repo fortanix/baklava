@@ -5,7 +5,7 @@
 import { timeout } from '../../../util/time.ts';
 
 import * as React from 'react';
-import { classNames as cx, type ComponentProps } from '../../../util/componentUtil.ts';
+import { type ClassNameArgument, type ComponentProps, classNames as cx } from '../../../util/componentUtil.ts';
 
 import { type IconName, Icon as BkIcon } from '../../graphics/Icon/Icon.tsx';
 import { Spinner } from '../../graphics/Spinner/Spinner.tsx';
@@ -17,13 +17,13 @@ export const internalSubmitSymbol = Symbol('baklava.Button.internalSubmit');
 
 export { cl as ButtonClassNames };
 
-type ButtonLabelProps = React.PropsWithChildren<{ wrap: boolean }>;
-const ButtonLabel = ({ children, wrap }: ButtonLabelProps) => {
+type ButtonLabelProps = React.PropsWithChildren<{ className?: ClassNameArgument, wrap: boolean }>;
+const ButtonLabel = ({ children, className, wrap }: ButtonLabelProps) => {
   // FIXME: we should refactor this to render a `<span>` unconditionally. However, the addition of the `<span>` may
   // break some downstream applications, so we should we careful with the change.
   if (wrap) { return children; }
   if (!children) { return null; }
-  return <span className={cx(cl['bk-button__label'])}>{children}</span>;
+  return <span className={cx(cl['bk-button__label'], className)}>{children}</span>;
 };
 
 export type ButtonIconProps = Pick<React.ComponentProps<typeof BkIcon>, 'icon' | 'className' | 'decoration'>;
@@ -47,6 +47,10 @@ export type ButtonProps<
    */
   label?: undefined | string,
   
+  /** Optional class name to apply to the `label`. */
+  labelClassName?: undefined | ClassNameArgument,
+
+  
   /** An icon to show before the label. Optional. */
   icon?: undefined | IconName,
   
@@ -55,6 +59,15 @@ export type ButtonProps<
   
   /** Custom icon component. Optional. */
   Icon?: undefined | React.ComponentType<IconProps>,
+  
+  /**
+   * Additional content to display after the button content. Will always be displayed at the end of the button, even
+   * when the content is truncated due to overflow (will be displayed after ellipsis).
+   */
+  suffix?: undefined | React.ReactNode,
+  
+  /** Optional class name to apply to the `suffix`. */
+  suffixClassName?: undefined | ClassNameArgument,
   
   /** The kind of button, from higher prominance to lower. */
   kind?: undefined | 'primary' | 'secondary' | 'tertiary',
@@ -93,9 +106,12 @@ export const Button = <IconProps extends ButtonIconProps>(props: ButtonProps<Ico
     trimmed = false,
     wrap = true,
     label,
+    labelClassName,
     icon,
     iconProps,
     Icon = BkIcon,
+    suffix,
+    suffixClassName,
     kind = 'tertiary',
     variant = 'normal',
     disabled = false,
@@ -144,7 +160,12 @@ export const Button = <IconProps extends ButtonIconProps>(props: ButtonProps<Ico
   const renderContent = (): React.ReactNode => {
     // If `children` is specified, that overrides the button content
     if (children) {
-      return <ButtonLabel wrap={wrap}>{children}</ButtonLabel>;
+      return (
+        <>
+          <ButtonLabel className={labelClassName} wrap={wrap}>{children}</ButtonLabel>
+          {suffix && <span className={cx(cl['bk-button__suffix'], suffixClassName)}>{suffix}</span>}
+        </>
+      );
     }
     
     return (
@@ -159,7 +180,8 @@ export const Button = <IconProps extends ButtonIconProps>(props: ButtonProps<Ico
           <Icon {...iconProps} className={cx('icon icon--prefix', iconProps?.className)} icon={icon}/>
         }
         
-        <ButtonLabel wrap={wrap}>{label}</ButtonLabel>
+        <ButtonLabel className={labelClassName} wrap={wrap}>{label}</ButtonLabel>
+        {suffix && <span className={cx(cl['bk-button__suffix'], suffixClassName)}>{suffix}</span>}
       </>
     );
   };

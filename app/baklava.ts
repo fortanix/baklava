@@ -23,6 +23,7 @@ export { IconButton } from '../src/components/actions/IconButton/IconButton.tsx'
 export { ToggleButton } from '../src/components/actions/ToggleButton/ToggleButton.tsx';
 export { SegmentedControl } from '../src/components/actions/SegmentedControl/SegmentedControl.tsx';
 export { CardAction } from '../src/components/actions/CardAction/CardAction.tsx';
+export { MenuButton } from '../src/components/actions/MenuButton/MenuButton.tsx';
 export { MenuList } from '../src/components/actions/MenuList/MenuList.tsx';
 
 // Containers
