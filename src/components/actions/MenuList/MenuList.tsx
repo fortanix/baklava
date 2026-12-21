@@ -370,12 +370,7 @@ export const MenuListItemLink = (props: MenuListItemLinkProps) => {
   );
 };
 
-export type MenuListIconProps = Pick<Partial<React.ComponentProps<typeof BkIcon>>,
-  // Note: we want enough useful props here, but not all (since that includes `<svg>`-specific attributes)
-  'icon' | 'id' | 'style'
-> & {
-  className?: undefined | string, // Note: do not `ClassNameArgument` here, just a simple string is sufficient
-};
+export type MenuListIconProps = Partial<React.ComponentProps<typeof BkIcon>>;
 type MenuListItemOptionProps = Omit<ComponentProps<typeof Button>, 'kind' | 'variant' | 'onSelect' | 'icon'> & {
   /** Whether to display this as a radio option (single select) or a checkbox option (multiple select). */
   selectionMode: MenuListSelectionMode,

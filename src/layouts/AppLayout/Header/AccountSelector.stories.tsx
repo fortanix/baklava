@@ -3,10 +3,13 @@
 |* the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react';
+import { classNames as cx } from '../../../util/componentUtil.ts';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { loremIpsumParagraph } from '../../../util/storybook/LoremIpsum.tsx';
 import { LayoutDecorator } from '../../../util/storybook/LayoutDecorator.tsx';
+
+import { Icon } from '../../../components/graphics/Icon/Icon.tsx';
 
 import { type SelectedState, AccountSelector } from './AccountSelector.tsx';
 
@@ -92,26 +95,26 @@ export const AccountSelectorControlled: Story = {
   render: args => <AccountSelectorControlledC {...args}/>,
 };
 
-const CustomImage = ({ id, ...propsRest }: Partial<React.ComponentProps<'img'>>) => (
+const CustomImage = ({ id, className, style }: Partial<React.ComponentProps<typeof Icon>>) => (
   <img
     alt=""
     src={`https://picsum.photos/id/${id}/200/300`}
-    {...propsRest}
+    className={cx(className)}
     // Note: the consumer is responsible for providing the styling for any custom icons/images
     style={{
       objectFit: 'cover',
       padding: 0,
       aspectRatio: 1,
       borderRadius: '50%',
-      ...propsRest.style,
+      ...style,
     }}
   />
 );
-const CustomOptionImage = ({ id, ...propsRest }: Partial<React.ComponentProps<'img'>>) => (
+const CustomOptionImage = ({ id, className, style }: Partial<React.ComponentProps<typeof Icon>>) => (
   <img
     alt=""
     src={`https://picsum.photos/id/${id}/200/300`}
-    {...propsRest}
+    className={cx(className)}
     // Note: the consumer is responsible for providing the styling for any custom icons/images
     style={{
       objectFit: 'cover',
@@ -119,7 +122,7 @@ const CustomOptionImage = ({ id, ...propsRest }: Partial<React.ComponentProps<'i
       aspectRatio: 1,
       inlineSize: '1.6em',
       borderRadius: '50%',
-      ...propsRest.style,
+      ...style,
     }}
   />
 );
