@@ -236,6 +236,8 @@
       background: bk.$theme-dropdown-menu-menu-background-default;
       
       @include bk.text-one-line();
+      // FIXME: the `overflow: hidden` from `text-one-line` breaks the scroll shadow on sticky group headers
+      //overflow: visible; // This fixes the scroll shadow, but breaks the `text-ellipsis`
       
       .bk-menu-list__item__content {
         display: flex;

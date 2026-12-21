@@ -103,9 +103,7 @@ export const MenuListWithOverflow: Story = {
       <>
         <MenuList.Option {...propsRadio} label={loremIpsum()}/>
         <MenuList.Option {...propsCheckbox} icon="account" label={loremIpsum()}/> {/* With checkbox + icon */}
-        <MenuList.Group label={loremIpsum()}
-          heading={loremIpsum()}
-        >
+        <MenuList.Group label={loremIpsum()} heading={loremIpsum()}>
           {fruits.map(fruit =>
             <MenuList.Option {...propsRadio} key={fruit} label={fruit}/>
           )}
@@ -159,7 +157,7 @@ export const MenuListWithGroups: Story = {
     children: (
       <>
         <MenuList.Option {...propsRadio} label="No preference"/>
-        <MenuList.Group label="Flavor 1">
+        <MenuList.Group label={`Flavor 1 ${loremIpsum()}`}>
           {fruits.slice(0, 5).map(fruit =>
             <MenuList.Option {...propsRadio} key={fruit} selected={fruit === 'Cherry'} label={fruit}/>
           )}
@@ -170,7 +168,8 @@ export const MenuListWithGroups: Story = {
           )}
         </MenuList.Group>
         <MenuList.Group label="Extra flavors (premium only)" disabled
-          heading={<><Icon inline icon="star-empty"/> Extra flavors (premium only)</>}
+          // Note: add a `loremIpsum()` here to test group heading text overflow; should have text-ellipsis
+          heading={<><Icon inline icon="star-empty"/> Extra flavors (premium only) – {loremIpsum()}</>}
         >
           {fruits.slice(-2).map(fruit =>
             <MenuList.Option {...propsCheckbox} key={fruit} label={fruit}/>
@@ -345,6 +344,19 @@ export const MenuListWithCustomIcon: Story = {
       <>
         <MenuList.Option {...propsRadio} icon={p => <CustomIcon {...p}/>} label="Option with a custom icon"/>
         <MenuList.Option {...propsRadio} icon={p => <CustomIcon {...p} icon="bell"/>} label="Another custom icon"/>
+      </>
+    ),
+  },
+};
+
+const ImageIcon = (props: Partial<React.ComponentProps<typeof Icon>>) =>
+  <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='40'%20fill='none'%20stroke='red'%20stroke-width='6'/%3E%3C/svg%3E" alt="" width="20"/>;
+export const MenuListWithImageIcon: Story = {
+  args: {
+    children: (
+      <>
+        <MenuList.Option {...propsRadio} icon={p => <ImageIcon {...p}/>} label="Option with a custom icon"/>
+        <MenuList.Option {...propsRadio} icon={p => <ImageIcon {...p} icon="bell"/>} label="Another custom icon"/>
       </>
     ),
   },

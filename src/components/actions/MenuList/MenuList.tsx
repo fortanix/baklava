@@ -118,7 +118,13 @@ type MenuListFooterProps = React.ComponentProps<typeof MenuListSegment>;
  */
 export const MenuListFooter = (props: MenuListFooterProps) => {
   return (
-    <MenuListSegment sticky="end" {...props} className={cx(cl['bk-menu-list__footer'], props.className)}/>
+    <MenuListSegment
+      sticky="end"
+      // @ts-ignore
+      focusgroup="none" // Exclude footer from focusgroup, so that "navigate to last item" skips footer actions
+      {...props}
+      className={cx(cl['bk-menu-list__footer'], props.className)}
+    />
   );
 };
 
@@ -258,6 +264,9 @@ export const MenuListItemStatic = ({ unstyled, muted, ...propsRest }: MenuListIt
 type MenuListItemActionProps = Omit<ComponentProps<typeof Button>, 'kind' | 'variant' | 'onSelect'> & {
   /** How to decorate the icon. Default: undefined (i.e. no decoration). */
   iconDecoration?: undefined | 'highlight',
+  
+  /** @deprecated Use `onPress` instead. */
+  onActivate?: undefined | (() => void),
 };
 /**
  * A menu list action.
@@ -269,6 +278,8 @@ export const MenuListItemAction = (props: MenuListItemActionProps) => {
     disabled,
     nonactive,
     iconDecoration,
+    onPress,
+    onActivate,
     ...propsRest
   } = props;
   
@@ -295,6 +306,7 @@ export const MenuListItemAction = (props: MenuListItemActionProps) => {
       {...mergeProps(
         {
           iconProps,
+          onPress: onPress ?? onActivate,
         },
         propsRest,
         {
@@ -358,6 +370,12 @@ export const MenuListItemLink = (props: MenuListItemLinkProps) => {
   );
 };
 
+export type MenuListIconProps = Pick<Partial<React.ComponentProps<typeof BkIcon>>,
+  // Note: we want enough useful props here, but not all (since that includes `<svg>`-specific attributes)
+  'icon' | 'id' | 'style'
+> & {
+  className?: undefined | string, // Note: do not `ClassNameArgument` here, just a simple string is sufficient
+};
 type MenuListItemOptionProps = Omit<ComponentProps<typeof Button>, 'kind' | 'variant' | 'onSelect' | 'icon'> & {
   /** Whether to display this as a radio option (single select) or a checkbox option (multiple select). */
   selectionMode: MenuListSelectionMode,
@@ -374,10 +392,10 @@ type MenuListItemOptionProps = Omit<ComponentProps<typeof Button>, 'kind' | 'var
   /** @deprecated Use `onPress` instead. */
   onActivate?: undefined | (() => void),
   
-  icon?: undefined | IconName | ((props: Partial<React.ComponentProps<typeof BkIcon>>) => React.ReactNode),
+  icon?: undefined | IconName | ((props: MenuListIconProps) => React.ReactNode),
   
   /** Additional props to pass to the icon. */
-  iconProps?: undefined | Partial<React.ComponentProps<typeof BkIcon>>,
+  iconProps?: undefined | MenuListIconProps,
 };
 /**
  * A menu list option (which can be selected by the user).

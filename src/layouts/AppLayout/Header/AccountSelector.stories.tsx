@@ -5,12 +5,10 @@
 import * as React from 'react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { loremIpsumSentence } from '../../../util/storybook/LoremIpsum.tsx';
+import { loremIpsumParagraph } from '../../../util/storybook/LoremIpsum.tsx';
 import { LayoutDecorator } from '../../../util/storybook/LayoutDecorator.tsx';
 
-import { Icon } from '../../../components/graphics/Icon/Icon.tsx';
-
-import { type ItemKey, AccountSelector } from './AccountSelector.tsx';
+import { type SelectedState, AccountSelector } from './AccountSelector.tsx';
 
 
 type AccountSelectorArgs = React.ComponentProps<typeof AccountSelector>;
@@ -21,37 +19,41 @@ export default {
   parameters: {
     layout: 'centered',
   },
-  decorators: [Story => <LayoutDecorator><Story/></LayoutDecorator>],
   tags: ['autodocs'],
   argTypes: {
   },
   args: {
+    accounts: (
+      <>
+        {Array.from({ length: 30 }, (_, index) => `Account ${index + 1}`).map(name =>
+          <AccountSelector.Option key={`account_${name}`} itemKey={`account_${name}`} icon="account" label={name}/>
+        )}
+        <AccountSelector.Footer>
+          <AccountSelector.Action itemKey="action_add-account" label="Add account" onPress={() => {}}/>
+        </AccountSelector.Footer>
+      </>
+    ),
+    children: selected => selected === null ? 'Accounts' : selected.replace('account_', 'Account '),
   },
   render: (args) => <AccountSelector {...args}/>,
 } satisfies Meta<AccountSelectorArgs>;
 
 
 export const AccountSelectorStandard: Story = {
-  args: {
-    accounts: (
-      <>
-        {Array.from({ length: 30 }, (_, index) => `Account ${index + 1}`).map(name =>
-          <AccountSelector.Option key={`account_${name}`} itemKey={`account_${name}`} icon="account" label={name}/>
-        )}
-        <AccountSelector.Footer>
-          <AccountSelector.Action itemKey="action_add-account" label="Add account" onPress={() => {}}/>
-        </AccountSelector.Footer>
-      </>
-    ),
-    children: selectedAccount => selectedAccount === null ? 'Accounts' : selectedAccount.replace('account_', ''),
-  },
+  decorators: [Story => <LayoutDecorator size="x-small" resize="inline"><Story/></LayoutDecorator>],
 };
 
-export const AccountSelectorWithOverflow: Story = {
+/** In narrow containers, the selector should shrink down up until only the icon and caret are visible. */
+export const AccountSelectorShrunk: Story = {
+  decorators: [Story => <LayoutDecorator resize="inline" style={{ inlineSize: '5.5em' }}><Story/></LayoutDecorator>],
+};
+
+export const AccountSelectorWithMenuOverflow: Story = {
   args: {
+    menuProviderProps: { defaultOpen: true },
     accounts: (
       <>
-        <AccountSelector.Option key="account_long" itemKey="account_long" icon="account" label={loremIpsumSentence}/>
+        <AccountSelector.Option key="account_long" itemKey="account_long" icon="account" label={loremIpsumParagraph}/>
         {Array.from({ length: 30 }, (_, index) => `Account ${index + 1}`).map(name =>
           <AccountSelector.Option key={`account_${name}`} itemKey={`account_${name}`} icon="account" label={name}/>
         )}
@@ -60,12 +62,11 @@ export const AccountSelectorWithOverflow: Story = {
         </AccountSelector.Footer>
       </>
     ),
-    children: selectedAccount => selectedAccount === null ? 'Accounts' : selectedAccount.replace('account_', ''),
   },
 };
 
 const AccountSelectorControlledC = () => {
-  const [selected, setSelected] = React.useState<null | ItemKey>('account_2');
+  const [selected, setSelected] = React.useState<SelectedState>('account_2');
   
   return (
     <AccountSelector
@@ -91,22 +92,50 @@ export const AccountSelectorControlled: Story = {
   render: args => <AccountSelectorControlledC {...args}/>,
 };
 
-const CustomImage = ({ id }: React.ComponentProps<typeof Icon>) => (
+const CustomImage = ({ id, ...propsRest }: Partial<React.ComponentProps<'img'>>) => (
   <img
     alt=""
     src={`https://picsum.photos/id/${id}/200/300`}
-    // Consumer should be responsible of providing a sensible styling
-    style={{ objectFit: 'cover', inlineSize: '1.3em', blockSize: '1.3em' }}
+    {...propsRest}
+    // Note: the consumer is responsible for providing the styling for any custom icons/images
+    style={{
+      objectFit: 'cover',
+      padding: 0,
+      aspectRatio: 1,
+      borderRadius: '50%',
+      ...propsRest.style,
+    }}
+  />
+);
+const CustomOptionImage = ({ id, ...propsRest }: Partial<React.ComponentProps<'img'>>) => (
+  <img
+    alt=""
+    src={`https://picsum.photos/id/${id}/200/300`}
+    {...propsRest}
+    // Note: the consumer is responsible for providing the styling for any custom icons/images
+    style={{
+      objectFit: 'cover',
+      padding: 0,
+      aspectRatio: 1,
+      inlineSize: '1.6em',
+      borderRadius: '50%',
+      ...propsRest.style,
+    }}
   />
 );
 const AccountSelectorControlledCustomImageC = () => {
-  const [selected, setSelected] = React.useState<null | ItemKey>('account_2');
+  const [selected, setSelected] = React.useState<SelectedState>('account_1');
   
   return (
     <AccountSelector
       selected={selected}
       onSelectedChange={({ selected }) => { setSelected(selected); }}
-      selectedIcon={<img alt="" src={`https://picsum.photos/id/${(selected || '').replace('account_', '')}/200/300`}/>}
+      selectedIcon={(Number(selected?.replace('account_', '')) - 1) % 2 === 0
+        ? props => (
+          <CustomImage {...props} id={selected?.replace('account_', '') ?? undefined}/>
+        )
+        : undefined
+      }
       accounts={
         Array.from({ length: 30 }, (_, index) => `Account ${index + 1}`).map((name, index) =>
           <AccountSelector.Option
@@ -114,15 +143,12 @@ const AccountSelectorControlledCustomImageC = () => {
             key={`account_${index + 1}`}
             itemKey={`account_${index + 1}`}
             label={name}
-            // TODO: `icon` should not be needed when a custom `Icon` is used.
-            // Revisit this custom icon condition once this PR is merged:
-            // https://github.com/fortanix/baklava/pull/686.
-            Icon={CustomImage}
             iconProps={{ id: name.replace('Account ', '') }}
-            icon="account"
+            icon={index % 2 === 0 ? props => <CustomOptionImage {...props}/> : 'account'}
           />
         )
       }
+      menuProviderProps={{ defaultOpen: true }}
     >
       {selectedAccount => selectedAccount === null ? 'Accounts' : selectedAccount.replace('account_', 'Account ')}
     </AccountSelector>
