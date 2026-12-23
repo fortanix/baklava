@@ -15,6 +15,7 @@
     .bk-text-area-field__label {
       @include bk.font(bk.$font-family-body, bk.$font-weight-semibold);
       cursor: default;
+      max-inline-size: max-content;
     }
 
     .bk-text-area-field__label__optional {

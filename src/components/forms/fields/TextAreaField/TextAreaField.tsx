@@ -13,7 +13,7 @@ import cl from './TextAreaField.module.scss';
 
 export { cl as TextAreaFieldClassNames };
 
-export type TextAreaFieldProps = Omit<ComponentProps<'textarea'>, 'value'> & {
+export type TextAreaFieldProps = ComponentProps<'textarea'> & {
   /** Whether this component should be unstyled. */
   unstyled?: undefined | boolean,
 

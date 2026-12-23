@@ -1,0 +1,39 @@
+/* Copyright (c) Fortanix, Inc.
+|* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
+|* the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+@use '../../../../styling/defs.scss' as bk;
+
+@layer baklava.components {
+  .bk-select-multi-field {
+    @include bk.component-base(bk-select-multi-field);
+    
+    display: flex;
+    flex-direction: column;
+    gap: calc(bk.$spacing-1 - 0.2rem); // Adjust by deducting 0.2rem as input has padding to expand the target area
+    
+    .bk-select-multi-field__label {
+      @include bk.font(bk.$font-family-body, bk.$font-weight-semibold, bk.$font-size-m);
+      
+      display: flex;
+      flex-direction: row;
+      gap: bk.$spacing-1;
+      align-items: center;
+      max-inline-size: max-content;
+      
+      .bk-select-multi-field__label__icon { --empty: ; }
+      
+      .bk-select-multi-field__label__optional {
+        font-size: bk.$font-size-xs;
+        font-weight: bk.$font-weight-regular;
+      }
+    }
+    
+    .bk-select-multi-field__control { --empty: ; }
+    
+    .bk-select-multi-field__description {
+      color: bk.$theme-form-text-hint;
+      font-size: bk.$font-size-s;
+    }
+  }
+}
