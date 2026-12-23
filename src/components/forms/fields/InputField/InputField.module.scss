@@ -19,6 +19,7 @@
       flex-direction: row;
       gap: bk.$spacing-1;
       align-items: center;
+      max-inline-size: max-content;
       
       .bk-input-field__label__icon { --empty: ; }
       

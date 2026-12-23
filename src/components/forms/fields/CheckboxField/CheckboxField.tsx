@@ -25,11 +25,13 @@ export type CheckboxFieldTitleProps = React.PropsWithChildren<{
 }>;
 
 export const CheckboxFieldTitle = ({ className, children, titleOptional, titleTooltip }: CheckboxFieldTitleProps) => (
-  <h1 className={cx(
-    'bk',
-    cl['bk-checkbox-field__title'],
-    className,
-  )}>
+  <legend
+    className={cx(
+      'bk',
+      cl['bk-checkbox-field__title'],
+      className,
+    )}
+  >
     {children}
     {titleTooltip && (
       <TooltipProvider tooltip={titleTooltip}>
@@ -39,7 +41,7 @@ export const CheckboxFieldTitle = ({ className, children, titleOptional, titleTo
     {titleOptional && (
       <small className={cl['bk-checkbox-field__title__optional']}>(Optional)</small>
     )}
-  </h1>
+  </legend>
 );
 
 export type CheckboxFieldProps = ComponentProps<typeof Checkbox> & {
@@ -90,11 +92,13 @@ export const CheckboxField = (props: CheckboxFieldProps) => {
   } = props;
   
   return (
-    <div className={cx(
-      'bk',
-      { [cl['bk-checkbox-field']]: !unstyled },
-      className,
-    )}>
+    <fieldset
+      className={cx(
+        'bk',
+        { [cl['bk-checkbox-field']]: !unstyled },
+        className,
+      )}
+    >
       {title && (
         <CheckboxFieldTitle
           titleOptional={titleOptional}
@@ -119,6 +123,6 @@ export const CheckboxField = (props: CheckboxFieldProps) => {
       {description &&
         <div className={cl['bk-checkbox-field__description']}>{description}</div>
       }
-    </div>
+    </fieldset>
   );
 };

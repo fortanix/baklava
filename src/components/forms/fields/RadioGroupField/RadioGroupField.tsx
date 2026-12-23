@@ -25,7 +25,7 @@ export type RadioGroupTitleProps = React.PropsWithChildren<{
 }>;
 
 export const RadioGroupFieldTitle = ({ className, children, optional, titleTooltip }: RadioGroupTitleProps) => (
-  <h1
+  <legend
     className={cx(
       'bk',
       cl['bk-radio-group-field__title'],
@@ -41,10 +41,10 @@ export const RadioGroupFieldTitle = ({ className, children, optional, titleToolt
     {optional && (
       <small className={cl['bk-radio-group-field__title__optional']}>(Optional)</small>
     )}
-  </h1>
+  </legend>
 );
 
-export type RadioGroupFieldProps = ComponentProps<'div'> & {
+export type RadioGroupFieldProps = ComponentProps<'fieldset'> & {
   /** Whether this component should be unstyled. */
   unstyled?: undefined | boolean,
   
@@ -91,7 +91,7 @@ export const RadioGroupField = (props: RadioGroupFieldProps) => {
   } = props;
   
   return (
-    <div
+    <fieldset
       {...propsRest}
       className={cx(
         'bk',
@@ -122,6 +122,6 @@ export const RadioGroupField = (props: RadioGroupFieldProps) => {
       {description &&
         <div className={cl['bk-radio-group-field__description']}>{description}</div>
       }
-    </div>
+    </fieldset>
   );
 };
