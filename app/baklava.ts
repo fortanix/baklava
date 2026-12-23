@@ -88,6 +88,8 @@ export { CheckboxField } from '../src/components/forms/fields/CheckboxField/Chec
 export { InputField } from '../src/components/forms/fields/InputField/InputField.tsx';
 export { InputFieldWithTags } from '../src/components/forms/fields/InputFieldWithTags/InputFieldWithTags.tsx';
 export { RadioGroupField } from '../src/components/forms/fields/RadioGroupField/RadioGroupField.tsx';
+export { SelectField } from '../src/components/forms/fields/SelectField/SelectField.tsx';
+export { SelectMultiField } from '../src/components/forms/fields/SelectMultiField/SelectMultiField.tsx';
 export { TextAreaField } from '../src/components/forms/fields/TextAreaField/TextAreaField.tsx';
 export {
   TextAreaWithFileUploadField,
