@@ -4,10 +4,10 @@
 
 import { timeout } from '../../../util/time.ts';
 
-import { classNames as cx, type ComponentProps } from '../../../util/componentUtil.ts';
 import * as React from 'react';
+import { type ClassNameArgument, type ComponentProps, classNames as cx } from '../../../util/componentUtil.ts';
 
-import { type IconName, Icon } from '../../graphics/Icon/Icon.tsx';
+import { type IconName, Icon as BkIcon } from '../../graphics/Icon/Icon.tsx';
 import { Spinner } from '../../graphics/Spinner/Spinner.tsx';
 
 import cl from './Button.module.scss';
@@ -17,16 +17,21 @@ export const internalSubmitSymbol = Symbol('baklava.Button.internalSubmit');
 
 export { cl as ButtonClassNames };
 
-type ButtonLabelProps = React.PropsWithChildren<{ wrap: boolean }>;
-const ButtonLabel = ({ children, wrap }: ButtonLabelProps) => {
+type ButtonLabelProps = React.PropsWithChildren<{ className?: ClassNameArgument, wrap: boolean }>;
+const ButtonLabel = ({ children, className, wrap }: ButtonLabelProps) => {
   // FIXME: we should refactor this to render a `<span>` unconditionally. However, the addition of the `<span>` may
   // break some downstream applications, so we should we careful with the change.
   if (wrap) { return children; }
-  return <span className={cx(cl['bk-button__label'])}>{children}</span>;
+  if (!children) { return null; }
+  return <span className={cx(cl['bk-button__label'], className)}>{children}</span>;
 };
 
+export type ButtonIconProps = Pick<React.ComponentProps<typeof BkIcon>, 'icon' | 'className' | 'decoration'>;
+
 type ButtonPropsIrrelevant = 'defaultChecked' | 'defaultValue';
-export type ButtonProps = React.PropsWithChildren<Omit<ComponentProps<'button'>, 'type' | ButtonPropsIrrelevant> & {
+export type ButtonProps<
+  IconProps extends ButtonIconProps = ButtonIconProps,
+> = React.PropsWithChildren<Omit<ComponentProps<'button'>, 'type' | ButtonPropsIrrelevant> & {
   /** Whether this component should be unstyled. */
   unstyled?: undefined | boolean,
   
@@ -42,8 +47,27 @@ export type ButtonProps = React.PropsWithChildren<Omit<ComponentProps<'button'>,
    */
   label?: undefined | string,
   
+  /** Optional class name to apply to the `label`. */
+  labelClassName?: undefined | ClassNameArgument,
+
+  
   /** An icon to show before the label. Optional. */
   icon?: undefined | IconName,
+  
+  /** Props to pass to the icon component, if an `icon` is set. Optional. */
+  iconProps?: undefined | Partial<IconProps>,
+  
+  /** Custom icon component. Optional. */
+  Icon?: undefined | React.ComponentType<IconProps>,
+  
+  /**
+   * Additional content to display after the button content. Will always be displayed at the end of the button, even
+   * when the content is truncated due to overflow (will be displayed after ellipsis).
+   */
+  suffix?: undefined | React.ReactNode,
+  
+  /** Optional class name to apply to the `suffix`. */
+  suffixClassName?: undefined | ClassNameArgument,
   
   /** The kind of button, from higher prominance to lower. */
   kind?: undefined | 'primary' | 'secondary' | 'tertiary',
@@ -51,7 +75,7 @@ export type ButtonProps = React.PropsWithChildren<Omit<ComponentProps<'button'>,
   /**
    * Which visual variant to use. Default: 'normal'.
    */
-  variant?: undefined | 'normal',
+  variant?: undefined | 'normal' | 'basic',
   
   /**
    * Whether the button is disabled. This is meant for essentially permanent disabled buttons, not for buttons that
@@ -75,14 +99,19 @@ export type ButtonProps = React.PropsWithChildren<Omit<ComponentProps<'button'>,
 /**
  * Button component.
  */
-export const Button = (props: ButtonProps) => {
+export const Button = <IconProps extends ButtonIconProps>(props: ButtonProps<IconProps>) => {
   const {
     children,
     unstyled = false,
     trimmed = false,
     wrap = true,
     label,
+    labelClassName,
     icon,
+    iconProps,
+    Icon = BkIcon,
+    suffix,
+    suffixClassName,
     kind = 'tertiary',
     variant = 'normal',
     disabled = false,
@@ -131,14 +160,28 @@ export const Button = (props: ButtonProps) => {
   const renderContent = (): React.ReactNode => {
     // If `children` is specified, that overrides the button content
     if (children) {
-      return <ButtonLabel wrap={wrap}>{children}</ButtonLabel>;
+      return (
+        <>
+          <ButtonLabel className={labelClassName} wrap={wrap}>{children}</ButtonLabel>
+          {suffix && <span className={cx(cl['bk-button__suffix'], suffixClassName)}>{suffix}</span>}
+        </>
+      );
     }
     
     return (
       <>
         {isPending && <Spinner className="icon" inline/>}
-        {icon && <Icon className="icon" icon={icon}/>}
-        <ButtonLabel wrap={wrap}>{label}</ButtonLabel>
+        
+        {(icon && Icon === BkIcon) &&
+          <BkIcon {...iconProps} className={cx('icon icon--prefix', iconProps?.className)} icon={icon}/>
+        }
+        {Icon !== BkIcon &&
+          // @ts-ignore
+          <Icon {...iconProps} className={cx('icon icon--prefix', iconProps?.className)} icon={icon}/>
+        }
+        
+        <ButtonLabel className={labelClassName} wrap={wrap}>{label}</ButtonLabel>
+        {suffix && <span className={cx(cl['bk-button__suffix'], suffixClassName)}>{suffix}</span>}
       </>
     );
   };
@@ -171,6 +214,8 @@ export const Button = (props: ButtonProps) => {
         [cl['bk-button--primary']]: kind === 'primary',
         [cl['bk-button--secondary']]: kind === 'secondary',
         [cl['bk-button--tertiary']]: kind === 'tertiary',
+        [cl['bk-button--variant-normal']]: variant === 'normal',
+        [cl['bk-button--variant-basic']]: variant === 'basic',
         [cl['bk-button--disabled']]: !isInteractive,
         [cl['bk-button--nonactive']]: isNonactive,
         'nonactive': isNonactive, // Global class name so that consumers can style nonactive states
