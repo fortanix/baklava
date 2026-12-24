@@ -3,6 +3,7 @@
 |* the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import scrollIntoView from 'scroll-into-view-if-needed';
+import * as DomUtil from '../../../util/domUtil.ts';
 import * as React from 'react';
 import { mergeProps, useMemoOnce } from '../../../util/reactUtil.ts';
 import { type StateCreator, type StoreApi, createStore, useStore } from 'zustand';
@@ -22,7 +23,7 @@ export type RegistryItem = HTMLElement;
 const queryItemElements = <E extends HTMLElement = HTMLElement>(
   collectionId: string,
   containerEl: E,
-) => {
+): Array<HTMLElement> => {
   const elements = containerEl.querySelectorAll(`[data-bk-coll-${collectionId}-item]`);
   return Array.from(elements) as Array<HTMLElement>;
 };
@@ -47,7 +48,23 @@ const getCollectionIds = (element: HTMLElement): Array<string> => {
  * Programmatically focus the given item element. Optionally, specify the `containerEl` in order to scroll only within
  * the container, preventing scroll of the rest of the page.
  */
-export const focusItem = (
+const focusItem = (itemEl: HTMLElement, containerEl?: undefined | null | HTMLElement) => {
+  // Note: we don't rely on native browser scrolling through `element.focus()`, because:
+  // - It doesn't work if the element is already focused
+  // - It will scroll even when not needed (i.e. when the element is already visible)
+  // - It will scroll the viewport as well, not just the local scrollport.
+  itemEl.focus({ preventScroll: true });
+  scrollIntoView(itemEl, {
+    scrollMode: 'if-needed', // Only scroll if the element is sufficiently off-screen
+    boundary: containerEl ?? null, // Only scroll within the container element
+  });
+};
+
+/**
+ * Programmatically focus the given element, taking into account the possibility that `itemEl` is itself a collection
+ * element (e.g. `role="group"` in a menu).
+ */
+const focusItemRecursive = (
   itemEl: HTMLElement,
   containerEl?: undefined | null | HTMLElement,
   pos: 'first' | 'last' = 'first',
@@ -61,22 +78,14 @@ export const focusItem = (
       const itemAtPos: null | HTMLElement = pos === 'first' ? (items[0] ?? null) : (items.at(-1) ?? null);
       
       if (itemAtPos) {
-        focusItem(itemAtPos, containerEl, pos);
+        focusItemRecursive(itemAtPos, containerEl, pos);
         return;
       }
     }
   }
-  // Fall through to the normal logic below if no `return`
   
-  // Note: we don't rely on `focus()` to scroll, because:
-  // - It doesn't work if the element is already focused
-  // - It will scroll even when not needed (i.e. when the element is already visible)
-  // - It will scroll the viewport as well, not just the local scrollport.
-  itemEl.focus({ preventScroll: true });
-  scrollIntoView(itemEl, {
-    scrollMode: 'if-needed',
-    boundary: containerEl ?? null,
-  });
+  // Fall through to the normal logic below if no `return`
+  focusItem(itemEl, containerEl);
 };
 
 
@@ -159,7 +168,7 @@ export const createCollectionSlice = <E extends HTMLElement = HTMLElement>(
     collectionFocusItem: itemKey => {
       const item = registry.get(itemKey) ?? null;
       if (item) {
-        focusItem(item, ref.current, 'first');
+        focusItemRecursive(item, ref.current, 'first');
       }
     },
     collectionFocusItemAt: pos => {
@@ -167,16 +176,22 @@ export const createCollectionSlice = <E extends HTMLElement = HTMLElement>(
       
       switch (pos) {
         case 'first': {
-          const itemFirst = itemElements.at(0);
+          const container = ref.current;
+          if (!container) { return; }
+          
+          const itemFirst = DomUtil.queryFocusGroupItemFirst(container, { arrowReachableOnly: true });
           if (itemFirst) {
-            focusItem(itemFirst, ref.current, pos);
+            focusItem(itemFirst, container);
           }
           break;
         }
         case 'last': {
-          const itemLast = itemElements.at(itemElements.length - 1);
+          const container = ref.current;
+          if (!container) { return; }
+          
+          const itemLast = DomUtil.queryFocusGroupItemLast(container, { arrowReachableOnly: true });
           if (itemLast) {
-            focusItem(itemLast, ref.current, pos);
+            focusItem(itemLast, container);
           }
           break;
         }
@@ -317,7 +332,6 @@ export const useCollectionTypeAhead = (
   store: StoreApi<CollectionSlice>,
 ) => {
   const { sequence, props } = useTypeAhead();
-  
   const collectionId = useStore(store, state => state.collectionId);
   const getItemElements = React.useEffectEvent(useStore(store, state => state.collectionItemElements));
   
