@@ -2,22 +2,25 @@
 |* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
 |* the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { userEvent, within } from 'storybook/test';
-
 import { delay } from '../../../util/time.ts';
 import * as React from 'react';
+import { classNames as cx } from '../../../util/componentUtil.ts';
 import { ErrorBoundary, getErrorMessage } from 'react-error-boundary';
+
+import { LayoutDecorator } from '../../../util/storybook/LayoutDecorator.tsx';
+import { loremIpsum } from '../../../util/storybook/LoremIpsum.tsx';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { userEvent, within } from 'storybook/test';
 
 import { notify } from '../../overlays/ToastProvider/ToastProvider.tsx';
 import { Icon } from '../../graphics/Icon/Icon.tsx';
 import { Banner } from '../../containers/Banner/Banner.tsx';
 
-import { Button } from './Button.tsx';
+import { type ButtonIconProps, Button } from './Button.tsx';
 
 
 type ButtonArgs = React.ComponentProps<typeof Button>;
-type Story = StoryObj<typeof Button>;
+type Story<IconProps extends ButtonIconProps = ButtonIconProps> = StoryObj<typeof Button<IconProps>>;
 
 export default {
   component: Button,
@@ -160,6 +163,18 @@ export const ButtonWithIcon: Story = {
   },
 };
 
+type CustomIconProps = ButtonIconProps & { emoji?: string };
+const CustomIcon = ({ emoji, className }: CustomIconProps) => <span className={cx(className)}>{emoji}</span>;
+export const ButtonWithCustomIcon: Story<ButtonIconProps & { emoji?: string }> = {
+  ...PrimaryStory,
+  args: {
+    label: 'I have an icon',
+    icon: 'check',
+    Icon: CustomIcon,
+    iconProps: { emoji: '🍕' },
+  },
+};
+
 /** The `line-height` should be reasonable for multi-line content. */
 export const ButtonWrapped: Story = {
   ...PrimaryStory,
@@ -289,6 +304,26 @@ export const CustomContentWithIconAfter: Story = {
       Button with icon
       <Icon icon="caret-down" className="icon"/>
     </>,
+  },
+};
+
+export const ButtonWithSuffix: Story = {
+  ...PrimaryStory,
+  args: {
+    ...PrimaryStory.args,
+    label: 'Button with suffix',
+    suffix: <Icon icon="caret-down"/>,
+  },
+};
+
+export const ButtonWithSuffixOverflow: Story = {
+  ...PrimaryStory,
+  decorators: [Story => <LayoutDecorator size="medium"><Story/></LayoutDecorator>],
+  args: {
+    ...PrimaryStory.args,
+    label: `The suffix should still be visible: ${loremIpsum()}`,
+    wrap: false,
+    suffix: <Icon icon="caret-down"/>,
   },
 };
 

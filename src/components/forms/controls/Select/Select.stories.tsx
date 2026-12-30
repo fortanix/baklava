@@ -2,14 +2,14 @@
 |* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
 |* the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import * as React from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { LayoutDecorator } from '../../../../util/storybook/LayoutDecorator.tsx';
 
 import { notify } from '../../../overlays/ToastProvider/ToastProvider.tsx';
-import { Input } from '../Input/Input.tsx';
+import { Button } from '../../../actions/Button/Button.tsx';
 
-import { type ItemKey, Select } from './Select.tsx';
+import { type SelectedState, Select } from './Select.tsx';
 
 
 type SelectArgs = React.ComponentProps<typeof Select>;
@@ -33,7 +33,10 @@ const fruits = {
   strawberry: 'Strawberry',
 };
 type FruitKey = keyof typeof fruits;
-const formatFruitLabel = (itemKey: ItemKey): string => fruits[itemKey as FruitKey] ?? 'UNKNOWN';
+const formatFruitLabel = (itemKey: SelectedState): null | string => {
+  if (itemKey === null) { return null; } // Fall back to placeholder
+  return fruits[itemKey as FruitKey] ?? 'UNKNOWN';
+};
 
 export default {
   component: Select,
@@ -44,8 +47,8 @@ export default {
   argTypes: {
   },
   args: {
-    label: 'Test select',
-    formatItemLabel: formatFruitLabel,
+    placeholder: 'Select a fruit',
+    formatSelected: formatFruitLabel,
     options: (
       <>
         {Object.entries(fruits).map(([fruitKey, fruitName]) =>
@@ -66,50 +69,14 @@ export const SelectStandardWithDefault: Story = {
   },
 };
 
-const CustomInput: React.ComponentProps<typeof Select>['Input'] = props => (
-  <Input {...props} icon="bell" iconLabel="Bell"/>
-);
-export const SelectWithCustomInput: Story = {
-  args: {
-    Input: CustomInput,
-  },
-};
-export const SelectWithCustomInputAndDefault: Story = {
-  args: {
-    Input: CustomInput,
-    defaultSelected: 'blueberry',
-  },
-};
-
 export const SelectInScrollContainer: Story = {
   decorators: [
     Story => <div style={{ blockSize: '200vb', paddingBlockStart: '30vb' }}><Story/></div>,
   ],
 };
 
-export const SelectWithAutoResize: Story = {
-  args: {
-    automaticResize: true,
-    label: 'Test select',
-    defaultSelected: 'long-option',
-    formatItemLabel: (itemKey: ItemKey) => {
-      if (itemKey === 'long-option') {
-        return 'A very long option label to show automatic resizing';
-      } else {
-        return formatFruitLabel(itemKey);
-      }
-    },
-    options: (
-      <>
-        <Select.Option key="long-option" itemKey="long-option"
-          label="A very long option label to show automatic resizing"
-        />
-        {Object.entries(fruits).map(([fruitKey, fruitName]) =>
-          <Select.Option key={fruitKey} itemKey={fruitKey} label={fruitName}/>
-        )}
-      </>
-    ),
-  },
+export const SelectFixedLength: Story = {
+  decorators: [Story => <LayoutDecorator size="x-small"><Story/></LayoutDecorator>],
 };
 
 const SelectControlledC = ({ defaultSelected, ...props }: React.ComponentProps<typeof Select>) => {
@@ -126,8 +93,9 @@ const SelectControlledC = ({ defaultSelected, ...props }: React.ComponentProps<t
         )}
         selected={selectedOption}
         // @ts-ignore FIXME: use generic to pass down `FruitKey` subtype?
-        onSelect={setSelectedOption}
+        onSelectedChange={({ selected }) => { setSelectedOption(selected); }}
       />
+      <p><Button label="Update state" onPress={() => { setSelectedOption('mango'); }}/></p>
     </>
   );
 };
@@ -146,7 +114,7 @@ export const SelectInForm: Story = {
           id="story-form"
           onSubmit={event => {
             event.preventDefault();
-            notify.info(`You have chosen: ${new FormData(event.currentTarget).get('story_component1') || 'none'}`);
+            notify.info(`You have chosen: ${new FormData(event.currentTarget).get('story_component1') || '(none)'}`);
           }}
         />
         <Story/>
@@ -157,11 +125,30 @@ export const SelectInForm: Story = {
   args: {
     form: 'story-form',
     name: 'story_component1',
+    formatSelected: itemKey => itemKey?.replace('option-', 'Option ') ?? null,
     options: (
       <>
         {Array.from({ length: 8 }, (_, i) => i + 1).map(index =>
           <Select.Option key={`option-${index}`} itemKey={`option-${index}`} label={`Option ${index}`}/>
         )}
+      </>
+    ),
+  },
+};
+
+export const SelectVirtualized: Story = {
+  args: {
+    formatSelected: itemKey => itemKey?.replace('option-', 'Option ') ?? null,
+    options: (
+      <>
+        <Select.Static muted>Virtualized list</Select.Static>
+        <Select.SegmentVirtual
+          items={{
+            count: 10_000,
+            renderItem: (props, { key, index }) =>
+              <Select.Option key={key} itemKey={`option-${index + 1}`} {...props} label={`Option ${index + 1}`}/>
+          }}
+        />
       </>
     ),
   },

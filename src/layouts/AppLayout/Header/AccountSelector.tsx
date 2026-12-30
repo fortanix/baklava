@@ -2,14 +2,15 @@
 |* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
 |* the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { classNames as cx, type ComponentProps } from '../../../util/componentUtil.ts';
 import * as React from 'react';
+import { classNames as cx, type ComponentProps } from '../../../util/componentUtil.ts';
 
 import { Icon } from '../../../components/graphics/Icon/Icon.tsx';
 import { Button } from '../../../components/actions/Button/Button.tsx';
+import type { MenuListIconProps } from '../../../components/actions/MenuList/MenuList.tsx';
 import {
   type ItemKey,
-  type ItemDetails,
+  type SelectedState,
   MenuProvider,
 } from '../../../components/overlays/MenuProvider/MenuProvider.tsx';
 
@@ -19,13 +20,10 @@ import cl from './AccountSelector.module.scss';
 export { cl as AccountSelectorClassNames };
 
 
-export type { ItemDetails, ItemKey };
+export type { ItemKey, SelectedState };
 
-const DefaultIcon = () => (
-  <Icon icon="account" className={cx(cl['bk-account-selector__icon'])}
-    decoration={{ type: 'background-circle' }}
-  />
-);
+const DefaultIcon = () =>
+  <Icon icon="account" className={cx(cl['bk-account-selector__icon'])} decoration={{ type: 'background-circle' }}/>;
 
 type PropsOmit = 'label' | 'children' | 'selected' | 'onSelect' | 'wrap';
 export type AccountSelectorProps = Omit<ComponentProps<typeof Button>, PropsOmit> & {
@@ -36,22 +34,19 @@ export type AccountSelectorProps = Omit<ComponentProps<typeof Button>, PropsOmit
   accounts: React.ComponentProps<typeof MenuProvider>['items'],
   
   /** The selected account. To access the selected account, pass a render prop. */
-  children: (selectedAccount: null | ItemDetails) => React.ReactNode,
+  children: (selectedAccount: SelectedState) => React.ReactNode,
   
   /** The selected account. If given, this will be a controlled component. */
   selected?: undefined | React.ComponentProps<typeof MenuProvider>['selected'],
   
-  /** The selected account image. */
-  selectedIcon?: undefined | React.ReactElement,
+  /** A custom selected account image. If not provided, a default icon will be shown. */
+  selectedIcon?: undefined | ((props: MenuListIconProps) => React.ReactNode),
   
   /** Callback which is called when the selected state changes. */
-  onSelect?: undefined | React.ComponentProps<typeof MenuProvider>['onSelect'],
-  
-  /** Custom formatting of the selected account. */
-  formatItemLabel?: undefined | React.ComponentProps<typeof MenuProvider>['formatItemLabel'],
+  onSelectedChange?: undefined | React.ComponentProps<typeof MenuProvider>['onSelectedChange'],
   
   /** Additional props to pass to the `MenuProvider`. Optional. */
-  menuProviderProps?: undefined | React.ComponentProps<typeof MenuProvider>,
+  menuProviderProps?: undefined | Partial<React.ComponentProps<typeof MenuProvider>>,
 };
 export const AccountSelector = Object.assign(
   (props: AccountSelectorProps) => {
@@ -60,9 +55,8 @@ export const AccountSelector = Object.assign(
       children,
       accounts,
       selected,
+      onSelectedChange,
       selectedIcon,
-      onSelect,
-      formatItemLabel,
       menuProviderProps = {},
       ...propsRest
     } = props;
@@ -75,8 +69,7 @@ export const AccountSelector = Object.assign(
         items={accounts}
         offset={12} // Compensate for header padding
         selected={selected}
-        onSelect={onSelect}
-        formatItemLabel={formatItemLabel}
+        onSelectedChange={onSelectedChange}
         {...menuProviderProps}
       >
         {({ props, selectedOption }) =>
@@ -86,9 +79,9 @@ export const AccountSelector = Object.assign(
               className: cx('bk', { [cl['bk-account-selector']]: !unstyled }, propsRest.className),
             })}
           >
-            {selectedIcon ?
-              <span className={cx(cl['bk-account-selector__custom-icon'])}>{selectedIcon}</span> :
-              <DefaultIcon/>
+            {typeof selectedIcon !== 'undefined'
+              ? selectedIcon({ className: cx(cl['bk-account-selector__icon']) })
+              : <DefaultIcon/>
             }
             <span className={cx(cl['bk-account-selector__label'])}>{children(selectedOption ?? null)}</span>
             <Icon icon="caret-down" className={cx(cl['bk-account-selector__caret'])}/>
@@ -98,9 +91,12 @@ export const AccountSelector = Object.assign(
     );
   },
   {
-    Header: MenuProvider.Header,
     Option: MenuProvider.Option,
+    Static: MenuProvider.Static,
     Action: MenuProvider.Action,
-    FooterActions: MenuProvider.FooterActions,
+    Link: MenuProvider.Link,
+    Segment: MenuProvider.Segment,
+    Group: MenuProvider.Group,
+    Footer: MenuProvider.Footer,
   },
 );

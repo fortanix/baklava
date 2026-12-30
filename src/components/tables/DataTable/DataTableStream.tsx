@@ -61,7 +61,7 @@ const usePageHistory = <D extends object, PageHistoryItem extends object>() => {
   // Present an interface conceptually similar to a stack, but also take explicit page indices for consistency checking
   const pageHistoryApi = (pageHistory: Map<PageIndex, PageHistoryItem>) => ({
     clear: () => {
-      const history = new Map();
+      const history = new Map<PageIndex, PageHistoryItem>();
 
       return pageHistoryApi(history);
     },

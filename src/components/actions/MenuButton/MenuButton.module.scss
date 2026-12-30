@@ -1,0 +1,74 @@
+/* Copyright (c) Fortanix, Inc.
+|* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
+|* the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+@use '../../../styling/defs.scss' as bk;
+
+@layer baklava.components {
+  .bk-menu-button {
+    @include bk.component-base(bk-menu-button);
+    
+    --bk-menu-button-accent-color: #{bk.$theme-form-rule-default};
+    
+    flex-grow: 1; // Fill a flex container by default
+    text-align: start; // Don't inherit `text-align` by default
+    
+    cursor: pointer;
+    min-inline-size: 0;
+    padding: 0;
+    padding-block-start: 0.2rem; // Expand the target area to min 24px for accessibility compliance
+    border: 0 solid var(--bk-menu-button-accent-color);
+    border-block-end-width: bk.$size-hairline;
+    
+    display: flex;
+    align-items: center;
+    row-gap: 0.1lh;
+    column-gap: bk.$spacing-1;
+    
+    &.bk-menu-button--placeholder {
+      .bk-menu-button__label {
+        color: color-mix(in oklch, currentColor, transparent 40%);
+      }
+    }
+    
+    .bk-menu-button__suffix {
+      margin-inline-start: auto;
+    }
+    
+    line-height: bk.$line-height-m;
+    
+    // Do not apply a focus outline, use the `border` instead
+    // Note: when disabled/nonactive and focused, we still want to show an outline because there has to be a visual
+    // focus indicator (and the normal blue underline is misleading since we should still convey it's disabled).
+    &:not(&:disabled, &:global(.nonactive)) {
+      @include bk.focus-hidden;
+    }
+    
+    // Consider the container focused when there is any focused element within (the input, or actions)
+    &:focus-within, &:global(.pseudo-focus-visible) {
+      outline-offset: bk.$spacing-1;
+      --bk-menu-button-accent-color: #{bk.$theme-form-rule-focused};
+    }
+    
+    &:disabled, &:global(.nonactive) {
+      --bk-menu-button-accent-color: #{bk.$theme-form-text-disabled};
+      color: #{bk.$theme-form-text-disabled};
+    }
+    
+    .bk-menu-button__caret {
+      pointer-events: none; // Let the container handle pointer events instead
+      
+      @media (prefers-reduced-motion: no-preference) {
+        transition: rotate 150ms ease-in-out;
+      }
+    }
+    &.bk-menu-button--open .bk-menu-button__caret {
+      rotate: x 0.5turn;
+    }
+    
+    @media (prefers-reduced-motion: no-preference) {
+      transition: none 150ms;
+      transition-property: background, border;
+    }
+  }
+}
