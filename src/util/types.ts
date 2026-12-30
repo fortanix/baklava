@@ -4,7 +4,7 @@
 
 
 /** Simplify the given type `T` (evaluating any type operations). Note: this is a shallow operation. */
-export type SimplifyShallow<T> = { [K in keyof T]: T[K]; } & {};
+export type SimplifyShallow<T> = { [K in keyof T]: T[K] } & {};
 
 /**
  * TypeScript has `NonNullable` built in, but not `NonUndefined`.
@@ -13,6 +13,9 @@ export type SimplifyShallow<T> = { [K in keyof T]: T[K]; } & {};
  */
 // https://www.typescriptlang.org/play/?#code/LAKAxg9gdgzgLgAgGZQQXgQHgCoBoB8AFAIYBOA5gFwLYCU6+CA3qAmwgJZIKFwCeABwCmEbmXLo0GAOQBXKABMhSDlCELp9FiHa6EpIXFmkoAblbsAvhbbjzIS-aA
 export type NonUndefined<T> = T & ({} | null);
+
+/** Similar to built-in `Required` but also removes any `undefined` value in the property type. */
+export type RequiredNonUndefined<T> = { [P in keyof T]-?: NonUndefined<T[P]> };
 
 /** Given a type `T`, the keys `K` should be required, and everything else becomes optional. */
 export type RequireOnly<T, K extends keyof T> = Pick<Required<T>, K> & Partial<T>;

@@ -68,6 +68,7 @@
     "prepare": "npm run build"
   },
   "devDependencies": {
+    "@total-typescript/ts-reset": "^0.6.1",
     "@types/lodash.debounce": "^4.0.9",
     "plop": "^4.0.5",
     "browserslist": "^4.28.2",

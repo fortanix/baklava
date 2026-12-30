@@ -100,6 +100,7 @@ const packageConfig = {
   // Dev dependencies (only needed when building, or making changes to the code)
   devDependencies: {
     // Utilities
+    '@total-typescript/ts-reset': '^0.6.1',
     '@types/lodash.debounce': '^4.0.9',
     
     // CLI
